@@ -76,8 +76,14 @@ Requires macOS 14 or later.
 | :--- | :--- |
 | ![Welcome — dark](Screenshots/03-welcome-dark.png) | ![Search — light](Screenshots/07-search-light.png) |
 | Welcome in the dark appearance | Filtered thumbnail shelf |
+
+| | |
+| :--- | :--- |
 | ![Math and diagrams](Screenshots/09-math-diagrams-dark.png) | ![Code — dark](Screenshots/10-code-samples-dark.png) |
 | Math and a diagram in the rendered page | A syntax-coloured code sample |
+
+| | |
+| :--- | :--- |
 | ![Larger text — dark](Screenshots/11-larger-text-dark.png) | ![Sidebar hidden — dark](Screenshots/12-sidebar-hidden-dark.png) |
 | Larger reading text | The sidebar hidden, reading full width |
 
