@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https: inkfile:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Markdown Preview</title>
+  <style>
+%%KATEX_CSS%%
+  </style>
+  <style>
+%%PREVIEW_CSS%%
+  </style>
+</head>
+<body>
+  <main id="page">
+    <article id="markdown-root" class="markdown-body" aria-label="Rendered Markdown"></article>
+    <div id="empty-state" class="empty" hidden>
+      <div class="empty-card">
+        <div class="empty-mark" aria-hidden="true">M↓</div>
+        <h2>Nothing written yet.</h2>
+        <p>Switch to Edit and start writing Markdown. Your formatted preview will appear here.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+%%RENDERER_JS%%
+  </script>
+  <script>
+%%MERMAID_JS%%
+  </script>
+  <script>
+%%PREVIEW_JS%%
+  </script>
+</body>
+</html>

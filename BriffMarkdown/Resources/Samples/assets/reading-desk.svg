@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">A reading desk illustration</title>
+  <desc id="desc">A warm desk with a Markdown page titled “Read clearly. Shape freely.”, a stack of preview cards, a cup of coffee and a red pencil.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F3EFE7"/>
+      <stop offset="0.55" stop-color="#E8E2D7"/>
+      <stop offset="1" stop-color="#DDD5C7"/>
+    </linearGradient>
+    <radialGradient id="redGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#EE3348" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#EE3348" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amberGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFC35B" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#FFC35B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="520" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFEFB"/>
+      <stop offset="1" stop-color="#FAF6EE"/>
+    </linearGradient>
+    <linearGradient id="shelf" x1="0" y1="0" x2="360" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#152740"/>
+      <stop offset="1" stop-color="#0A111B"/>
+    </linearGradient>
+    <linearGradient id="pencil" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FC5366"/>
+      <stop offset="1" stop-color="#C92338"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#172130" flood-opacity="0.22"/>
+    </filter>
+    <filter id="smallShadow" x="-40%" y="-40%" width="180%" height="200%">
+      <feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#111927" flood-opacity="0.24"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="36"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="640" fill="url(#bg)"/>
+  <circle cx="1080" cy="85" r="320" fill="url(#redGlow)"/>
+  <circle cx="215" cy="570" r="300" fill="url(#amberGlow)"/>
+  <ellipse cx="600" cy="345" rx="505" ry="295" fill="#A79C8B" opacity="0.16" filter="url(#soft)"/>
+
+  <!-- The folder shelf, echoing the app's thumbnail sidebar. -->
+  <g>
+    <rect x="758" y="93" width="376" height="382" rx="26" fill="url(#shelf)" filter="url(#smallShadow)"/>
+    <rect x="759" y="94" width="374" height="380" rx="25" fill="none" stroke="#32445D" stroke-width="1.5"/>
+    <text x="790" y="139" fill="#8C9EB7" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="2.2">SAMPLE VAULT</text>
+    <text x="790" y="169" fill="#F0F5FC" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.5">Field notes</text>
+    <circle cx="1090" cy="161" r="15" fill="#1D2B3E"/>
+    <path d="M1084 161h12M1090 155v12" stroke="#A9C1FF" stroke-width="1.8" stroke-linecap="round"/>
+
+    <rect x="784" y="191" width="324" height="83" rx="13" fill="#1B293B" stroke="#EE3348" stroke-width="1.8"/>
+    <rect x="784" y="205" width="4" height="55" rx="2" fill="#EE3348"/>
+    <rect x="807" y="210" width="190" height="11" rx="5.5" fill="#E5EDF9"/>
+    <rect x="807" y="231" width="255" height="7" rx="3.5" fill="#7B8DA6"/>
+    <rect x="807" y="246" width="204" height="7" rx="3.5" fill="#5F728C"/>
+    <circle cx="1079" cy="223" r="8" fill="#2A1B25"/>
+    <path d="M1074 223c4-5 7-5 10 0-3 5-6 5-10 0Z" fill="none" stroke="#FF8D9B" stroke-width="1.6"/>
+
+    <rect x="784" y="286" width="324" height="73" rx="13" fill="#111B29" stroke="#2A3A50" stroke-width="1.2"/>
+    <rect x="807" y="304" width="144" height="10" rx="5" fill="#C8D5E7"/>
+    <rect x="807" y="324" width="242" height="6" rx="3" fill="#687B95"/>
+    <rect x="807" y="337" width="185" height="6" rx="3" fill="#536780"/>
+
+    <rect x="784" y="371" width="324" height="73" rx="13" fill="#111B29" stroke="#2A3A50" stroke-width="1.2"/>
+    <rect x="807" y="389" width="178" height="10" rx="5" fill="#C8D5E7"/>
+    <rect x="807" y="409" width="229" height="6" rx="3" fill="#687B95"/>
+    <rect x="807" y="422" width="152" height="6" rx="3" fill="#536780"/>
+    <circle cx="1078" cy="391" r="5" fill="#44CD8D"/>
+  </g>
+
+  <!-- The page. -->
+  <g transform="rotate(-3.6 476 326)" filter="url(#shadow)">
+    <rect x="208" y="70" width="530" height="512" rx="23" fill="url(#paper)"/>
+    <rect x="209" y="71" width="528" height="510" rx="22" fill="none" stroke="#D8D0C1" stroke-width="1.5"/>
+    <rect x="213" y="75" width="520" height="9" rx="4.5" fill="#EE3348" opacity="0.9"/>
+
+    <rect x="253" y="116" width="32" height="5" rx="2.5" fill="#D52B42"/>
+    <text x="253" y="169" fill="#111C2C" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="41" font-weight="700" letter-spacing="-1.2">Read clearly.</text>
+    <text x="253" y="221" fill="#D52B42" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="41" font-weight="700" font-style="italic" letter-spacing="-1">Shape freely.</text>
+
+    <rect x="253" y="251" width="435" height="8" rx="4" fill="#8F887B"/>
+    <rect x="253" y="270" width="390" height="8" rx="4" fill="#A9A194"/>
+    <rect x="253" y="289" width="336" height="8" rx="4" fill="#BBB3A5"/>
+
+    <rect x="253" y="321" width="436" height="62" rx="10" fill="#EDF6FF" stroke="#C4DAF2" stroke-width="1.2"/>
+    <circle cx="277" cy="343" r="8" fill="none" stroke="#218BFF" stroke-width="1.7"/>
+    <path d="M277 339v5M277 347.2v0.2" stroke="#218BFF" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="295" y="336" width="62" height="6" rx="3" fill="#218BFF"/>
+    <rect x="295" y="351" width="318" height="6" rx="3" fill="#6484A8"/>
+    <rect x="295" y="364" width="228" height="6" rx="3" fill="#8CA5C2"/>
+
+    <rect x="253" y="402" width="436" height="120" rx="12" fill="#0C131F"/>
+    <circle cx="273" cy="421" r="3.5" fill="#FF6B7C"/>
+    <circle cx="286" cy="421" r="3.5" fill="#FFC35B"/>
+    <circle cx="299" cy="421" r="3.5" fill="#44CD8D"/>
+    <rect x="273" y="442" width="42" height="7" rx="3.5" fill="#FF7B72"/>
+    <rect x="323" y="442" width="70" height="7" rx="3.5" fill="#D2A8FF"/>
+    <rect x="401" y="442" width="104" height="7" rx="3.5" fill="#79C0FF"/>
+    <rect x="273" y="463" width="98" height="7" rx="3.5" fill="#A5D6FF"/>
+    <rect x="379" y="463" width="168" height="7" rx="3.5" fill="#FFA657"/>
+    <rect x="273" y="484" width="58" height="7" rx="3.5" fill="#79C0FF"/>
+    <rect x="339" y="484" width="150" height="7" rx="3.5" fill="#8B949E"/>
+    <rect x="273" y="505" width="249" height="7" rx="3.5" fill="#7EE787"/>
+  </g>
+
+  <!-- A floating preview-mode pill. -->
+  <g filter="url(#smallShadow)">
+    <rect x="139" y="101" width="138" height="42" rx="21" fill="#0C141F"/>
+    <path d="M161 122c5-7 12-7 17 0-5 7-12 7-17 0Z" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="169.5" cy="122" r="3" fill="#EE3348"/>
+    <text x="188" y="127" fill="#F1F5FB" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="14" font-weight="600">Preview</text>
+  </g>
+
+  <!-- A soft shadow on the desk under the paper. -->
+  <ellipse cx="486" cy="600" rx="276" ry="22" fill="#554C3F" opacity="0.2" filter="url(#soft)"/>
+
+  <!-- Pencil. -->
+  <g transform="translate(110 521) rotate(-19)" filter="url(#smallShadow)">
+    <rect x="0" y="0" width="230" height="19" rx="7" fill="url(#pencil)"/>
+    <rect x="0" y="0" width="230" height="6" rx="3" fill="#FF8795" opacity="0.55"/>
+    <path d="M230 0l38 9.5-38 9.5Z" fill="#E8C8A3"/>
+    <path d="M257 6.2l11 3.3-11 3.3Z" fill="#2A2A2E"/>
+    <rect x="13" y="0" width="12" height="19" fill="#A61B30"/>
+    <rect x="51" y="0" width="3" height="19" fill="#B51D32" opacity="0.6"/>
+  </g>
+
+  <!-- Coffee cup. -->
+  <g transform="translate(797 488)" filter="url(#smallShadow)">
+    <ellipse cx="68" cy="91" rx="82" ry="17" fill="#ACA292" opacity="0.5"/>
+    <path d="M146 24c35-4 43 18 28 34-9 9-21 10-31 8" fill="none" stroke="#F6F2EA" stroke-width="13" stroke-linecap="round"/>
+    <path d="M0 14h130l-13 66c-4 19-19 29-44 29H48c-25 0-39-10-43-29Z" fill="#F9F6F0"/>
+    <path d="M0 14h130l-4 19H4Z" fill="#DDD5C8"/>
+    <ellipse cx="65" cy="14" rx="65" ry="15" fill="#3B2B24"/>
+    <ellipse cx="65" cy="13" rx="52" ry="10" fill="#5C4032"/>
+    <path d="M20 18l9 51c1 6 7 8 12 3l4-54Z" fill="#FFFFFF" opacity="0.32"/>
+    <path d="M52 -14c-12-19 17-23 7-43M82 -15c-13-19 16-25 8-45" fill="none" stroke="#FBF8F1" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+  </g>
+
+  <!-- A small plant at the edge of the desk. -->
+  <g transform="translate(1070 432)">
+    <path d="M39 120c-21-44-32-84-17-130" fill="none" stroke="#3A665C" stroke-width="4" stroke-linecap="round"/>
+    <path d="M36 66C5 57-8 33-2 10c25 1 42 24 38 56Z" fill="#417B6A"/>
+    <path d="M44 90c27-10 38-35 29-59-27 5-39 30-29 59Z" fill="#4F8B78"/>
+    <path d="M27 36C12 24 7 4 18-18c20 10 24 34 9 54Z" fill="#35685C"/>
+    <path d="M48 54c9-22 29-33 51-28-4 25-24 39-51 28Z" fill="#5A9B86"/>
+    <path d="M-6 104h92l-12 62c-2 9-9 14-19 14H17c-10 0-17-5-19-14Z" fill="#C65B4D"/>
+    <path d="M-10 98h100v17H-10Z" fill="#B34B3E"/>
+    <path d="M6 110h6l7 56H12Z" fill="#E28374" opacity="0.45"/>
+  </g>
+
+  <!-- A small "saved" indicator. -->
+  <g filter="url(#smallShadow)">
+    <rect x="910" y="538" width="146" height="40" rx="20" fill="#FFFDF8" stroke="#DDD4C5"/>
+    <circle cx="933" cy="558" r="9" fill="#DDF3E5"/>
+    <path d="M928.5 558l3.2 3.3 5.7-6.2" fill="none" stroke="#1A7F4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="951" y="563" fill="#364355" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Saved</text>
+  </g>
+</svg>

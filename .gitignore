@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+WebPreview/node_modules/
+**/xcuserdata/
+*.xcuserstate
+*.xcresult
+/work/
+/IconLab/
