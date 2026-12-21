@@ -97,3 +97,6 @@ Run. Or build a Release copy with:
 ```bash
 ./scripts/build-app.sh
 ```
+
+Check more business apps at [briff.net](https://briff.net) – tools and games at [kuyawa.net](https://kuyawa.net)  
+Made with ♥️ by DeepSeek
