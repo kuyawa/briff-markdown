@@ -176,6 +176,7 @@ final class BriffMarkdownUITests: XCTestCase {
         XCTAssertFalse(element("font-increase").isEnabled)
         XCTAssertTrue(element("new-document").isEnabled)
         XCTAssertFalse(element("save-document").isEnabled)
+        XCTAssertFalse(element("print-document").isEnabled)
         shot("01-welcome-system")
 
         setTheme("Light")
@@ -201,12 +202,15 @@ final class BriffMarkdownUITests: XCTestCase {
         let newDocument = element("new-document")
         let openMenu = element("open-menu")
         let saveDocument = element("save-document")
+        let printDocument = element("print-document")
         waitFor(newDocument, "The New button should be in the top bar")
         waitFor(openMenu, "The Open menu should be in the top bar")
         waitFor(saveDocument, "The Save button should be in the top bar")
+        waitFor(printDocument, "The Print button should be in the top bar")
         XCTAssertEqual(newDocument.label, "New")
         XCTAssertEqual(openMenu.label, "Open")
         XCTAssertEqual(saveDocument.label, "Save")
+        XCTAssertEqual(printDocument.label, "Print")
         XCTAssertGreaterThan(newDocument.frame.minX, sidebar.frame.maxX,
                              "New, Open and Save should sit in the view top bar, not the sidebar lane")
         XCTAssertGreaterThan(newDocument.frame.midX, windowFrame.midX,
@@ -216,6 +220,9 @@ final class BriffMarkdownUITests: XCTestCase {
         XCTAssertLessThanOrEqual(openMenu.frame.maxX, saveDocument.frame.minX,
                                  "Save should be grouped with Open")
         XCTAssertTrue(saveDocument.isEnabled, "Save should be available for an open document")
+        XCTAssertLessThanOrEqual(saveDocument.frame.maxX, printDocument.frame.minX,
+                                 "Print should come immediately after Save")
+        XCTAssertTrue(printDocument.isEnabled, "Print should be available for an open document")
         let appBrand = element("app-brand")
         waitFor(appBrand, "The app title should be in the sidebar's top-bar area")
         XCTAssertEqual(appBrand.label, "Briff Markdown")
@@ -232,10 +239,10 @@ final class BriffMarkdownUITests: XCTestCase {
                                  "View and Edit should come immediately before the font resizer")
         XCTAssertLessThan(fontResizer.frame.minX - editMode.frame.maxX, 20,
                           "View and Edit should be adjacent to the font resizer")
-        XCTAssertLessThanOrEqual(saveDocument.frame.maxX, viewMode.frame.minX,
-                                 "New, Open and Save should come immediately before View and Edit")
-        XCTAssertLessThan(viewMode.frame.minX - saveDocument.frame.maxX, 20,
-                          "New, Open and Save should be adjacent to View and Edit")
+        XCTAssertLessThanOrEqual(printDocument.frame.maxX, viewMode.frame.minX,
+                                 "New, Open, Save and Print should come immediately before View and Edit")
+        XCTAssertLessThan(viewMode.frame.minX - printDocument.frame.maxX, 20,
+                          "New, Open, Save and Print should be adjacent to View and Edit")
         XCTAssertTrue(waitForCardCount(7), "Sample Vault should have seven thumbnail cards")
         let firstCard = element("file-card-01-welcome.md")
         waitFor(firstCard, "The welcome sample thumbnail should exist")

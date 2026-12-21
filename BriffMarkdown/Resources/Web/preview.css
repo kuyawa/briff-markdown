@@ -993,3 +993,128 @@ button:focus-visible {
     transition: none !important;
   }
 }
+
+@media print {
+  html,
+  html[data-theme="dark"] {
+    color-scheme: light;
+    --canvas: #ffffff;
+    --ink: #1c2633;
+    --ink-strong: #111a26;
+    --ink-soft: #42546a;
+    --muted: #627285;
+    --faint: #8b96a4;
+    --border: #dcd5ca;
+    --border-soft: #e9e3d9;
+    --border-strong: #c8c0b2;
+    --link: #2d54a2;
+    --link-hover: #1b3c84;
+    --link-underline: rgba(45, 84, 162, 0.42);
+    --accent: #d52b42;
+    --selection: transparent;
+    --target-bg: transparent;
+    --code-bg: #f6f4ef;
+    --code-border: #d8d1c5;
+    --code-head: #f0ece4;
+    --code-fg: #29323d;
+    --inline-bg: #f1ede5;
+    --inline-border: #d4ccbf;
+    --quote: #4b5a6c;
+    --quote-rule: #b8b0a2;
+    --table-head: #eae5da;
+    --table-border: #d4cdc0;
+    --table-stripe: transparent;
+    --rule: #cbc4b8;
+    --scroll: #c8c0b3;
+    --mermaid-bg: #ffffff;
+    --figcaption: #627285;
+    --placeholder: #8b96a4;
+    --alert-text: #344559;
+    --alert-border: #d4cec4;
+    --alert-bg: #fbf9f4;
+    --note: #075fb8;
+    --note-border: #218bff;
+    --note-bg: #edf6ff;
+    --tip: #146c38;
+    --tip-border: #2da44e;
+    --tip-bg: #edf8f0;
+    --important: #6b3fc2;
+    --important-border: #9a70dd;
+    --important-bg: #f5f0fc;
+    --warning: #855600;
+    --warning-border: #c68e25;
+    --warning-bg: #fcf6e8;
+    --caution: #ae261c;
+    --caution-border: #d95145;
+    --caution-bg: #fdf0ee;
+    --hl-keyword: #cf222e;
+    --hl-title: #8250df;
+    --hl-attr: #0550ae;
+    --hl-string: #0a3069;
+    --hl-builtin: #953800;
+    --hl-comment: #6e7781;
+    --hl-tag: #116329;
+    --hl-bullet: #953800;
+    --hl-section: #0550ae;
+    --hl-subst: #24292f;
+    --hl-add: #116329;
+    --hl-add-bg: #dafbe1;
+    --hl-del: #82071e;
+    --hl-del-bg: #ffebe9;
+  }
+
+  html,
+  body {
+    min-height: 0;
+    background: #ffffff !important;
+  }
+
+  #page {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .markdown-body {
+    font-size: 11pt;
+    line-height: 1.58;
+  }
+
+  .markdown-body a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+  }
+
+  .markdown-body h1,
+  .markdown-body h2,
+  .markdown-body h3,
+  .markdown-body h4,
+  .markdown-body h5,
+  .markdown-body h6 {
+    break-after: avoid-page;
+  }
+
+  .markdown-body pre,
+  .markdown-body table,
+  .markdown-body blockquote,
+  .markdown-body .md-figure,
+  .markdown-body svg,
+  .markdown-body .katex-display {
+    break-inside: avoid;
+  }
+
+  .markdown-body pre {
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+
+  .markdown-body .copy-code {
+    display: none !important;
+  }
+
+  .markdown-body .table-wrap {
+    overflow: visible !important;
+  }
+}

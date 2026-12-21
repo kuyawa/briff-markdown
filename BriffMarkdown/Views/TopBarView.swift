@@ -65,6 +65,18 @@ struct TopBarView: View {
             .help("Save (⌘S)")
             .accessibilityLabel("Save")
             .accessibilityIdentifier("save-document")
+
+            Button {
+                model.printDocument()
+            } label: {
+                documentActionLabel(systemName: "printer", title: "Print")
+            }
+            .buttonStyle(.plain)
+            .disabled(model.selectedDocument == nil)
+            .opacity(model.selectedDocument == nil ? 0.34 : 1)
+            .help("Print (⌘P)")
+            .accessibilityLabel("Print")
+            .accessibilityIdentifier("print-document")
         }
     }
 

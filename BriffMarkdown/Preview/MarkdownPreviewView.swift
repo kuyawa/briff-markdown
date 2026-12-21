@@ -57,6 +57,7 @@ struct MarkdownPreviewView: NSViewRepresentable {
         }
 
         private weak var webView: WKWebView?
+        private static weak var active: Coordinator?
         private var desired = State()
         private var applied = State()
         private var pageReady = false
@@ -90,6 +91,7 @@ struct MarkdownPreviewView: NSViewRepresentable {
             webView.underPageBackgroundColor = NSColor(srgbRed: 0.043, green: 0.067, blue: 0.098, alpha: 1)
             webView.setAccessibilityIdentifier("markdown-preview")
             self.webView = webView
+            Coordinator.active = self
             loadRuntimePage()
             return webView
         }
@@ -111,8 +113,35 @@ struct MarkdownPreviewView: NSViewRepresentable {
         }
 
         func tearDown() {
+            if Coordinator.active === self {
+                Coordinator.active = nil
+            }
             isTornDown = true
             webView = nil
+        }
+
+        /// Prints the rendered preview using the system print panel. The
+        /// pending source/theme/font state is applied first so printing from
+        /// Edit mode includes the latest edits.
+        static func printActiveDocument() {
+            active?.printDocument()
+        }
+
+        private func printDocument() {
+            Task { @MainActor [weak self] in
+                guard let self, let webView = self.webView else { return }
+                await applyLatestState()
+                webView.layoutSubtreeIfNeeded()
+                let printInfo = NSPrintInfo.shared.copy() as? NSPrintInfo ?? NSPrintInfo.shared
+                printInfo.topMargin = 36
+                printInfo.bottomMargin = 36
+                printInfo.leftMargin = 36
+                printInfo.rightMargin = 36
+                let operation = webView.printOperation(with: printInfo)
+                operation.showsPrintPanel = true
+                operation.showsProgressPanel = true
+                _ = operation.run()
+            }
         }
 
         // MARK: - SwiftUI updates

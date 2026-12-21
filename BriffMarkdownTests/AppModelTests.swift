@@ -338,25 +338,11 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(delegate.applicationShouldTerminateAfterLastWindowClosed(NSApplication.shared))
     }
 
-    func testDefaultMarkdownHandlerPromptIsOfferedOnceAndCanBeDeclined() {
-        let pair = makeDefaults()
-        defer { pair.defaults.removePersistentDomain(forName: pair.suite) }
-        let model = makeModel(defaults: pair.defaults)
-
-        model.offerDefaultMarkdownHandlerPromptIfNeeded()
-
-        XCTAssertEqual(model.alert?.kind, .defaultMarkdownHandler)
-        XCTAssertTrue(model.alert?.message.contains(".md") == true)
-        XCTAssertTrue(model.alert?.message.contains("Nothing changes unless") == true)
+    func testDefaultMarkdownHandlerCoversMarkdownExtensionsOnly() {
         XCTAssertEqual(MarkdownFileSupport.markdownExtensions,
                        ["md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "mdtxt"])
-
-        model.declineDefaultMarkdownHandler()
-        XCTAssertNil(model.alert)
-        XCTAssertTrue(pair.defaults.bool(forKey: "BriffMarkdown.didOfferDefaultMarkdownHandler"))
-
-        model.offerDefaultMarkdownHandlerPromptIfNeeded()
-        XCTAssertNil(model.alert)
+        XCTAssertFalse(MarkdownFileSupport.markdownExtensions.contains("txt"))
+        XCTAssertTrue(MarkdownFileSupport.extensions.contains("txt"))
     }
 
     func testBootstrapOpensAPathSuppliedForTerminalLaunch() throws {

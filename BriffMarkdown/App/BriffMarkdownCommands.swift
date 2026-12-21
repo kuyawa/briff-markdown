@@ -5,6 +5,12 @@ struct BriffMarkdownCommands: Commands {
     let model: AppModel
 
     var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Set Briff Markdown as Default for Markdown Files") {
+                model.setDefaultMarkdownApp()
+            }
+        }
+
         CommandGroup(replacing: .newItem) {
             Button("New Markdown File…") { model.newDocument() }
                 .keyboardShortcut("n", modifiers: .command)
@@ -22,6 +28,12 @@ struct BriffMarkdownCommands: Commands {
         CommandGroup(replacing: .saveItem) {
             Button("Save") { model.saveSelectedNow() }
                 .keyboardShortcut("s", modifiers: .command)
+                .disabled(model.selectedDocument == nil)
+        }
+
+        CommandGroup(replacing: .printItem) {
+            Button("Print…") { model.printDocument() }
+                .keyboardShortcut("p", modifiers: .command)
                 .disabled(model.selectedDocument == nil)
         }
 

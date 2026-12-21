@@ -22,8 +22,9 @@ Requires macOS 14 or later.
 
 ## What it does
 
-- **New and save** — create a new Markdown file from the **New** button in the
-  top bar (or `⌘N`), and save edits at any time with **Save** (`⌘S`).
+- **New, print and save** — create a new Markdown file with **New** (or `⌘N`),
+  save edits with **Save** (`⌘S`), and print the rendered document with
+  **Print** (or `⌘P`).
 - **Open a file** — open `.md`, `.markdown`, `.mdown`, `.mkd`, `.mkdn`, `.mdwn`,
   `.mdtxt`, or `.txt` files with **Open File** (`⌘O`). New, Open, and Save sit
   together on the right of the top bar, just before View and Edit. A single
@@ -43,10 +44,9 @@ Requires macOS 14 or later.
   live. No account is needed and nothing is uploaded.
 - **Pick up where you left off** — Briff Markdown remembers the last folder or
   single file you opened and restores it on the next launch.
-- **Choose it as your default** — on first launch, Briff Markdown offers once to
-  become the default for Markdown files. It only changes your file associations
-  if you choose **Set as Default**; choose **Not Now** to keep your current
-  settings.
+- **Choose it as your default** — use **Briff Markdown → Set Briff Markdown as
+  Default for Markdown Files** in the menu bar to make it the default app for
+  Markdown files.
 - **Handles the details** — headings, lists, task lists, tables, code blocks
   with copy buttons, quotes and callouts, footnotes, math, diagrams, and local
   images all come through in the rendered view.
@@ -62,6 +62,7 @@ Requires macOS 14 or later.
 | Open folder | `⇧⌘O` |
 | Close document | `⇧⌘W` |
 | Save now | `⌘S` |
+| Print | `⌘P` |
 | View | `⌘1` |
 | Edit | `⌘2` |
 | Toggle file sidebar | `⌃⌘S` |
@@ -91,6 +92,19 @@ If a document contains a web link or a remote image, opening that link or
 loading that image may use your network connection. Your Markdown files
 themselves always stay on your Mac.
 
+## Setting Briff Markdown as the default app
+
+To make Briff Markdown open Markdown files by default:
+
+1. In the menu bar, choose **Briff Markdown → Set Briff Markdown as Default for
+   Markdown Files**.
+2. This sets the default app for `.md`, `.markdown`, `.mdown`, `.mkd`, `.mkdn`,
+   `.mdwn`, and `.mdtxt` files.
+
+Your current settings stay unchanged unless you choose that menu item. To
+change the default later, select a Markdown file in Finder and choose
+**File → Get Info → Open With**.
+
 ## Running from source
 
 Requires macOS 14 or later and Xcode.
@@ -104,5 +118,5 @@ Run. Or build a Release copy with:
 
 ## Apps for All
 
-Check more business apps at [briff.net](https://briff.net) – tools and games at [kuyawa.net](https://kuyawa.net)  
+Check more business apps at [briff.net](https://briff.net) – tools and games at [kuyawa.net/apps](https://kuyawa.net/apps)  
 Made with ♥️ by DeepSeek
