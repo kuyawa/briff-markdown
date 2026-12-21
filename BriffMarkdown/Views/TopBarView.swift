@@ -9,13 +9,11 @@ struct TopBarView: View {
         HStack(spacing: 10) {
             HStack(spacing: 10) {
                 brand
-                if model.showsFileSidebar {
-                    Spacer(minLength: 8)
-                }
-                openMenu
             }
             .frame(width: model.showsFileSidebar ? AppLayoutMetrics.sidebarToolbarWidth : nil,
                    alignment: .leading)
+
+            documentActions
 
             if let document = model.selectedDocument {
                 verticalRule
@@ -41,6 +39,65 @@ struct TopBarView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("top-bar")
+    }
+
+    private var documentActions: some View {
+        HStack(spacing: 6) {
+            Button {
+                model.newDocument()
+            } label: {
+                documentActionLabel(systemName: "doc.badge.plus", title: "New")
+            }
+            .buttonStyle(.plain)
+            .help("New Markdown file (⌘N)")
+            .accessibilityLabel("New")
+            .accessibilityIdentifier("new-document")
+
+            openMenu
+
+            Button {
+                _ = model.saveSelectedNow()
+            } label: {
+                documentActionLabel(systemName: "square.and.arrow.down", title: "Save")
+            }
+            .buttonStyle(.plain)
+            .disabled(model.selectedDocument == nil)
+            .opacity(model.selectedDocument == nil ? 0.34 : 1)
+            .help("Save (⌘S)")
+            .accessibilityLabel("Save")
+            .accessibilityIdentifier("save-document")
+        }
+    }
+
+    private func documentActionLabel(
+        systemName: String,
+        title: String,
+        showsChevron: Bool = false
+    ) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: systemName)
+                .font(.system(size: 11.5, weight: .medium))
+            Text(title)
+                .font(.system(size: 12, weight: .medium))
+            if showsChevron {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 7.5, weight: .bold))
+                    .opacity(0.55)
+            }
+        }
+        .foregroundStyle(palette.text.opacity(0.9))
+        .padding(.horizontal, 9)
+        .frame(height: 29)
+        .background(
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(palette.field)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .strokeBorder(palette.border, lineWidth: 1)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .fixedSize()
     }
 
     private var brand: some View {
@@ -89,27 +146,7 @@ struct TopBarView: View {
                 }
             }
         } label: {
-            HStack(spacing: 5) {
-                Image(systemName: "folder")
-                    .font(.system(size: 11.5, weight: .medium))
-                Text("Open")
-                    .font(.system(size: 12, weight: .medium))
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 7.5, weight: .bold))
-                    .opacity(0.55)
-            }
-            .foregroundStyle(palette.text.opacity(0.9))
-            .padding(.horizontal, 9)
-            .frame(height: 29)
-            .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(palette.field)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(palette.border, lineWidth: 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            documentActionLabel(systemName: "folder", title: "Open", showsChevron: true)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)

@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import Observation
+import UniformTypeIdentifiers
 
 enum AppTheme: String, CaseIterable, Identifiable, Sendable {
     case system
@@ -93,6 +94,9 @@ final class AppModel {
     private enum DefaultsKey {
         static let theme = "BriffMarkdown.appearance"
         static let fontSize = "BriffMarkdown.fontSize"
+        static let lastFolderPath = "BriffMarkdown.lastFolderPath"
+        static let lastFolderSelectionPath = "BriffMarkdown.lastFolderSelectionPath"
+        static let lastSingleFilePath = "BriffMarkdown.lastSingleFilePath"
     }
 
     init(defaults: UserDefaults = .standard, launchArguments: [String]? = nil) {
@@ -174,7 +178,82 @@ final class AppModel {
             let path = (launchArguments[flag + 1] as NSString).expandingTildeInPath
             let url = URL(fileURLWithPath: path).standardizedFileURL
             openDropped([url])
+            return
         }
+        restoreLastContext()
+    }
+
+    private func restoreLastContext() {
+        let manager = FileManager.default
+
+        if let path = defaults.string(forKey: DefaultsKey.lastSingleFilePath),
+           !path.isEmpty {
+            let url = URL(fileURLWithPath: path).standardizedFileURL
+            var isDirectory: ObjCBool = false
+            if manager.fileExists(atPath: url.path, isDirectory: &isDirectory),
+               !isDirectory.boolValue,
+               MarkdownFileSupport.isSupported(url),
+               openFile(url) {
+                return
+            }
+            defaults.removeObject(forKey: DefaultsKey.lastSingleFilePath)
+        }
+
+        if let path = defaults.string(forKey: DefaultsKey.lastFolderPath),
+           !path.isEmpty {
+            let url = URL(fileURLWithPath: path).standardizedFileURL
+            var isDirectory: ObjCBool = false
+            if manager.fileExists(atPath: url.path, isDirectory: &isDirectory),
+               isDirectory.boolValue {
+                let selection = defaults.string(forKey: DefaultsKey.lastFolderSelectionPath)
+                    .map { URL(fileURLWithPath: $0) }
+                openFolder(url, selecting: selection)
+                return
+            }
+        }
+
+        clearRememberedContext()
+    }
+
+    private func rememberSingleFile(_ url: URL) {
+        let file = url.standardizedFileURL
+        defaults.set(file.path, forKey: DefaultsKey.lastSingleFilePath)
+        defaults.set(file.deletingLastPathComponent().path, forKey: DefaultsKey.lastFolderPath)
+        defaults.removeObject(forKey: DefaultsKey.lastFolderSelectionPath)
+    }
+
+    private func rememberFolder(_ folder: URL, selecting document: MarkdownDocument?) {
+        defaults.set(folder.standardizedFileURL.path, forKey: DefaultsKey.lastFolderPath)
+        if let document {
+            defaults.set(document.url.standardizedFileURL.path,
+                         forKey: DefaultsKey.lastFolderSelectionPath)
+        } else {
+            defaults.removeObject(forKey: DefaultsKey.lastFolderSelectionPath)
+        }
+        defaults.removeObject(forKey: DefaultsKey.lastSingleFilePath)
+    }
+
+    private func clearRememberedContext() {
+        defaults.removeObject(forKey: DefaultsKey.lastFolderPath)
+        defaults.removeObject(forKey: DefaultsKey.lastFolderSelectionPath)
+        defaults.removeObject(forKey: DefaultsKey.lastSingleFilePath)
+    }
+
+    /// Starting point for file panels: the open folder, the current file's
+    /// folder, or the last folder the user browsed.
+    private var lastUsedDirectoryURL: URL? {
+        if let folderURL { return folderURL }
+        if let selectedDocument { return selectedDocument.url.deletingLastPathComponent() }
+        let manager = FileManager.default
+        if let path = defaults.string(forKey: DefaultsKey.lastFolderPath),
+           !path.isEmpty {
+            var isDirectory: ObjCBool = false
+            if manager.fileExists(atPath: path, isDirectory: &isDirectory),
+               isDirectory.boolValue {
+                return URL(fileURLWithPath: path, isDirectory: true)
+            }
+        }
+        return nil
     }
 
     // MARK: - Preferences
@@ -218,6 +297,9 @@ final class AppModel {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = false
+        if let directory = lastUsedDirectoryURL {
+            panel.directoryURL = directory
+        }
         guard panel.runModal() == .OK, let url = panel.url else { return }
         _ = openFile(url)
     }
@@ -233,8 +315,71 @@ final class AppModel {
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = false
+        if let directory = lastUsedDirectoryURL {
+            panel.directoryURL = directory
+        }
         guard panel.runModal() == .OK, let url = panel.url else { return }
         openFolder(url)
+    }
+
+    /// Presents a save panel for a new Markdown file, starting in the last
+    /// folder used if there is one.
+    func newDocument() {
+        flushAutosave()
+        let panel = NSSavePanel()
+        panel.title = "New Markdown File"
+        panel.message = "Choose a name and location for the new file."
+        panel.prompt = "Create"
+        panel.allowedContentTypes = [MarkdownFileSupport.savePanelContentType]
+        panel.allowsOtherFileTypes = false
+        panel.canCreateDirectories = true
+        panel.nameFieldStringValue = "Untitled.md"
+        panel.isExtensionHidden = false
+        if let directory = lastUsedDirectoryURL {
+            panel.directoryURL = directory
+        }
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        createNewDocument(at: url)
+    }
+
+    /// Creates an empty Markdown document and opens it for editing. If the file
+    /// belongs to the folder already open, it joins that library; otherwise it
+    /// opens as a single file.
+    @discardableResult
+    func createNewDocument(at rawURL: URL) -> Bool {
+        flushAutosave()
+        var destination = rawURL.standardizedFileURL
+        if destination.pathExtension.isEmpty {
+            destination = destination.appendingPathExtension("md")
+        }
+        guard MarkdownFileSupport.isSupported(destination) else {
+            presentError("Couldn’t create “\(destination.lastPathComponent)”",
+                         "Use a Markdown file name ending in .md.")
+            return false
+        }
+
+        do {
+            try DocumentStore.save("", to: destination)
+        } catch {
+            presentError("Couldn’t create “\(destination.lastPathComponent)”",
+                         error.localizedDescription)
+            return false
+        }
+
+        if let folderURL, Self.fileIsInsideFolder(destination, folderURL) {
+            openFolder(folderURL, selecting: destination, preferredMode: .edit)
+        } else {
+            guard openFile(destination) else { return false }
+            setMode(.edit)
+        }
+        return true
+    }
+
+    private static func fileIsInsideFolder(_ file: URL, _ folder: URL) -> Bool {
+        let folderPath = folder.standardizedFileURL.path
+        let filePath = file.standardizedFileURL.path
+        let prefix = folderPath.hasSuffix("/") ? folderPath : folderPath + "/"
+        return filePath.hasPrefix(prefix)
     }
 
     func open(url: URL) {
@@ -297,6 +442,7 @@ final class AppModel {
             scanFailureCount = 0
             saveState = .saved
             scrollRequest = nil
+            rememberSingleFile(document.url)
             return true
         } catch {
             presentError("Couldn’t open “\(url.lastPathComponent)”", error.localizedDescription)
@@ -307,12 +453,14 @@ final class AppModel {
     func openFolder(
         _ url: URL,
         selecting preferredSelection: URL? = nil,
-        keepViewState: Bool = false
+        keepViewState: Bool = false,
+        preferredMode: ViewMode? = nil
     ) {
         flushAutosave()
         cancelScan()
 
         let folder = url.standardizedFileURL
+        let modeAfterScan = preferredMode ?? (keepViewState ? mode : nil)
         let token = UUID()
         scanToken = token
         isLoadingFolder = true
@@ -328,7 +476,8 @@ final class AppModel {
                     result,
                     folder: folder,
                     preferredSelection: preferredSelection,
-                    keepViewState: keepViewState ? self.mode : nil
+                    modeAfterScan: modeAfterScan,
+                    preserveSidebarVisibility: keepViewState
                 )
             } catch is CancellationError {
                 return
@@ -345,7 +494,8 @@ final class AppModel {
         _ result: DocumentScanResult,
         folder: URL,
         preferredSelection: URL?,
-        keepViewState: ViewMode?
+        modeAfterScan: ViewMode?,
+        preserveSidebarVisibility: Bool
     ) {
         isLoadingFolder = false
         documents = result.documents
@@ -354,7 +504,7 @@ final class AppModel {
         searchText = ""
         // A fresh folder opens the shelf; a refresh keeps the user's choice
         // to have tucked the sidebar away.
-        if keepViewState == nil {
+        if !preserveSidebarVisibility {
             isFileSidebarVisible = true
         }
         scrollRequest = nil
@@ -362,8 +512,9 @@ final class AppModel {
         let preferredPath = preferredSelection?.standardizedFileURL.path
         let selected = result.documents.first { $0.url.standardizedFileURL.path == preferredPath }
         selectedDocumentID = (selected ?? result.documents.first)?.id
-        mode = keepViewState ?? .preview
+        mode = modeAfterScan ?? .preview
         saveState = result.documents.isEmpty ? .idle : .saved
+        rememberFolder(folder, selecting: selected ?? result.documents.first)
     }
 
     private func openScatteredFiles(_ urls: [URL]) {
@@ -412,6 +563,7 @@ final class AppModel {
         scanFailureCount = failures.count
         saveState = .saved
         scrollRequest = nil
+        clearRememberedContext()
     }
 
     func refreshFolder() {
@@ -456,6 +608,10 @@ final class AppModel {
         flushAutosave()
         selectedDocumentID = document.id
         mode = .preview
+        if folderURL != nil {
+            defaults.set(document.url.standardizedFileURL.path,
+                         forKey: DefaultsKey.lastFolderSelectionPath)
+        }
         if let anchor, !anchor.isEmpty {
             scrollRequest = ScrollRequest(anchor: anchor)
         } else {

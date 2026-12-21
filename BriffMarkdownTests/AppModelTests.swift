@@ -351,6 +351,91 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(model.selectedDocument?.title, "Launched note")
     }
 
+    func testReopeningRestoresTheLastFolderAndSelectedFile() async throws {
+        let root = try makeLibrary()
+        let pair = makeDefaults()
+        defer { pair.defaults.removePersistentDomain(forName: pair.suite) }
+        let firstRun = makeModel(defaults: pair.defaults)
+        firstRun.openFolder(root)
+        await waitForScan(firstRun)
+        let beta = try XCTUnwrap(firstRun.documents.first { $0.relativePath == "nested/beta.markdown" })
+        firstRun.selectDocument(beta.id)
+
+        let secondRun = makeModel(defaults: pair.defaults)
+        secondRun.bootstrap()
+        await waitForScan(secondRun)
+
+        XCTAssertEqual(secondRun.folderURL?.standardizedFileURL.path,
+                       root.standardizedFileURL.path)
+        XCTAssertEqual(secondRun.documents.count, 4)
+        XCTAssertEqual(secondRun.selectedDocument?.relativePath, "nested/beta.markdown")
+        XCTAssertEqual(secondRun.mode, .preview)
+    }
+
+    func testReopeningRestoresTheLastSingleFileWithoutTheFolderList() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MarkdownLastFile-\(UUID().uuidString)", isDirectory: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        try write("# First\n\nOne file.", to: root.appendingPathComponent("first.md"))
+        let file = root.appendingPathComponent("second.md")
+        try write("# Second\n\nThe file to restore.", to: file)
+        let pair = makeDefaults()
+        defer { pair.defaults.removePersistentDomain(forName: pair.suite) }
+
+        let firstRun = makeModel(defaults: pair.defaults)
+        XCTAssertTrue(firstRun.openFile(file))
+        XCTAssertEqual(firstRun.documents.count, 1)
+
+        let secondRun = makeModel(defaults: pair.defaults)
+        secondRun.bootstrap()
+
+        XCTAssertEqual(secondRun.documents.map(\.url).map(\.standardizedFileURL.path),
+                       [file.standardizedFileURL.path])
+        XCTAssertNil(secondRun.folderURL)
+        XCTAssertFalse(secondRun.isLibraryMode)
+    }
+
+    func testCreatingANewFileInsideTheOpenFolderAddsItAndOpensEditMode() async throws {
+        let root = try makeLibrary()
+        let pair = makeDefaults()
+        defer { pair.defaults.removePersistentDomain(forName: pair.suite) }
+        let model = makeModel(defaults: pair.defaults)
+        model.openFolder(root)
+        await waitForScan(model)
+
+        let requested = root.appendingPathComponent("nested/new-note")
+        let created = requested.appendingPathExtension("md")
+        XCTAssertTrue(model.createNewDocument(at: requested))
+        await waitForScan(model)
+
+        XCTAssertEqual(model.folderURL?.standardizedFileURL.path, root.standardizedFileURL.path)
+        XCTAssertEqual(model.documents.count, 5)
+        XCTAssertEqual(model.selectedDocument?.url.standardizedFileURL.path,
+                       created.standardizedFileURL.path)
+        XCTAssertEqual(model.mode, .edit)
+        XCTAssertEqual(try String(contentsOf: created, encoding: .utf8), "")
+    }
+
+    func testCreatingANewFileOutsideTheOpenFolderOpensAsASingleFileInEditMode() throws {
+        let root = try makeLibrary()
+        let destination = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MarkdownNewFile-\(UUID().uuidString)", isDirectory: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: destination) }
+        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+        let model = makeModel()
+        XCTAssertTrue(model.openFile(root.appendingPathComponent("alpha.md")))
+        let newFile = destination.appendingPathComponent("new-note.md")
+
+        XCTAssertTrue(model.createNewDocument(at: newFile))
+
+        XCTAssertEqual(model.documents.count, 1)
+        XCTAssertEqual(model.selectedDocument?.url.standardizedFileURL.path,
+                       newFile.standardizedFileURL.path)
+        XCTAssertNil(model.folderURL)
+        XCTAssertEqual(model.mode, .edit)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: newFile.path))
+    }
+
     func testUnsupportedFileShowsAnAlertInsteadOfChangingTheWorkspace() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("MarkdownUnsupported-\(UUID().uuidString)", isDirectory: true)

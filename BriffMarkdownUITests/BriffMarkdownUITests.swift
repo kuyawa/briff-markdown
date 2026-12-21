@@ -174,6 +174,8 @@ final class BriffMarkdownUITests: XCTestCase {
         XCTAssertFalse(element("mode-preview").isEnabled)
         XCTAssertFalse(element("mode-edit").isEnabled)
         XCTAssertFalse(element("font-increase").isEnabled)
+        XCTAssertTrue(element("new-document").isEnabled)
+        XCTAssertFalse(element("save-document").isEnabled)
         shot("01-welcome-system")
 
         setTheme("Light")
@@ -194,19 +196,29 @@ final class BriffMarkdownUITests: XCTestCase {
         let windowFrame = app.windows.firstMatch.frame
         XCTAssertLessThan(sidebar.frame.midX, windowFrame.midX,
                           "The file sidebar should sit on the left of the workspace")
-        let openMenu = element("open-menu")
-        waitFor(openMenu, "The Open menu should be in the left sidebar's top-bar area")
         XCTAssertFalse(element("sidebar-toggle").exists,
                        "The top bar should no longer carry a sidebar toggle")
-        XCTAssertLessThanOrEqual(openMenu.frame.maxX, sidebar.frame.maxX,
-                                 "Open should stay inside the sidebar's top-bar area")
-        XCTAssertLessThan(sidebar.frame.maxX - openMenu.frame.maxX, 24,
-                          "Open should align close to the right edge of the sidebar area")
+        let newDocument = element("new-document")
+        let openMenu = element("open-menu")
+        let saveDocument = element("save-document")
+        waitFor(newDocument, "The New button should be in the top bar")
+        waitFor(openMenu, "The Open menu should be in the top bar")
+        waitFor(saveDocument, "The Save button should be in the top bar")
+        XCTAssertEqual(newDocument.label, "New")
+        XCTAssertEqual(openMenu.label, "Open")
+        XCTAssertEqual(saveDocument.label, "Save")
+        XCTAssertGreaterThan(newDocument.frame.minX, sidebar.frame.maxX,
+                             "New, Open and Save should sit in the view top bar, not the sidebar lane")
+        XCTAssertLessThanOrEqual(newDocument.frame.maxX, openMenu.frame.minX,
+                                 "New should be grouped with Open")
+        XCTAssertLessThanOrEqual(openMenu.frame.maxX, saveDocument.frame.minX,
+                                 "Save should be grouped with Open")
+        XCTAssertTrue(saveDocument.isEnabled, "Save should be available for an open document")
         let appBrand = element("app-brand")
         waitFor(appBrand, "The app title should be in the sidebar's top-bar area")
         XCTAssertEqual(appBrand.label, "Briff Markdown")
-        XCTAssertLessThanOrEqual(appBrand.frame.maxX, openMenu.frame.minX,
-                                 "The complete Briff Markdown title should fit beside Open")
+        XCTAssertLessThanOrEqual(appBrand.frame.maxX, sidebar.frame.maxX,
+                                 "The complete Briff Markdown title should fit within the sidebar lane")
         let viewMode = element("mode-preview")
         let editMode = element("mode-edit")
         let fontResizer = element("font-controls")

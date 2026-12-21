@@ -6,6 +6,8 @@ struct BriffMarkdownCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
+            Button("New Markdown File…") { model.newDocument() }
+                .keyboardShortcut("n", modifiers: .command)
             Button("Open File…") { model.openFilePanel() }
                 .keyboardShortcut("o", modifiers: .command)
             Button("Open Folder…") { model.openFolderPanel() }

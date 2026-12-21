@@ -22,9 +22,12 @@ Requires macOS 14 or later.
 
 ## What it does
 
+- **New and save** — create a new Markdown file from the **New** button in the
+  top bar (or `⌘N`), and save edits at any time with **Save** (`⌘S`).
 - **Open a file** — open `.md`, `.markdown`, `.mdown`, `.mkd`, `.mkdn`, `.mdwn`,
-  `.mdtxt`, or `.txt` files with **Open File** (`⌘O`). A single file gets the
-  whole window for a focused read.
+  `.mdtxt`, or `.txt` files with **Open File** (`⌘O`). Open, New, and Save sit
+  together in the top bar. A single file gets the whole window for a focused
+  read.
 - **Open a folder** — choose **Open Folder** (`⇧⌘O`) to browse every note in a
   searchable sidebar with thumbnail previews. Click a card to view that file;
   press the refresh button to pick up new files.
@@ -38,6 +41,8 @@ Requires macOS 14 or later.
   Sidebar** (`⌃⌘S`).
 - **Everything stays on your Mac** — files are opened and saved where they
   live. No account is needed and nothing is uploaded.
+- **Pick up where you left off** — Briff Markdown remembers the last folder or
+  single file you opened and restores it on the next launch.
 - **Handles the details** — headings, lists, task lists, tables, code blocks
   with copy buttons, quotes and callouts, footnotes, math, diagrams, and local
   images all come through in the rendered view.
@@ -48,6 +53,7 @@ Requires macOS 14 or later.
 
 | Action | Shortcut |
 | :--- | :--- |
+| New file | `⌘N` |
 | Open file | `⌘O` |
 | Open folder | `⇧⌘O` |
 | Close document | `⇧⌘W` |
@@ -67,10 +73,19 @@ Requires macOS 14 or later.
 | Welcome in the dark appearance | Filtered thumbnail shelf |
 | ![Math and diagrams](Screenshots/09-math-diagrams-dark.png) | ![Code — dark](Screenshots/10-code-samples-dark.png) |
 | Math and a diagram in the rendered page | A syntax-coloured code sample |
-| ![Larger text — dark](Screenshots/11-larger-text-dark.png) | ![Sidebar hidden — dark](Screenshots/12-sidebar-hidden-dark.png) |
-| Larger reading text | The sidebar hidden, reading full width |
 | ![Single file — light](Screenshots/20-single-file-light.png) | ![Source editor — light](Screenshots/21-editor-light.png) |
 | A single file with no folder sidebar | The source editor in the light appearance |
+
+## Privacy
+
+Briff Markdown does not collect any data. Your documents are read and saved
+locally, and nothing is uploaded. There are no accounts, no sign-in, no
+analytics, and no tracking. We don’t ask for personal information and we don’t
+send your files anywhere.
+
+If a document contains a web link or a remote image, opening that link or
+loading that image may use your network connection. Your Markdown files
+themselves always stay on your Mac.
 
 ## Running from source
 
