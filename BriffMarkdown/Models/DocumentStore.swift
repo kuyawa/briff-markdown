@@ -2,9 +2,22 @@ import Foundation
 import UniformTypeIdentifiers
 
 enum MarkdownFileSupport {
-    static let extensions: Set<String> = [
-        "md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "mdtxt", "txt",
+    static let markdownExtensions = [
+        "md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "mdtxt",
     ]
+    static let extensions: Set<String> = Set(markdownExtensions + ["txt"])
+
+    /// A single content type per Markdown extension family.
+    static var markdownContentTypes: [UTType] {
+        var seen = Set<String>()
+        var types: [UTType] = []
+        for ext in markdownExtensions {
+            guard let type = UTType(filenameExtension: ext),
+                  seen.insert(type.identifier).inserted else { continue }
+            types.append(type)
+        }
+        return types
+    }
 
     /// Directories that never contain notes worth listing and often contain
     /// thousands of dependency READMEs. Skipping them keeps a folder scan

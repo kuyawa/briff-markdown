@@ -209,6 +209,8 @@ final class BriffMarkdownUITests: XCTestCase {
         XCTAssertEqual(saveDocument.label, "Save")
         XCTAssertGreaterThan(newDocument.frame.minX, sidebar.frame.maxX,
                              "New, Open and Save should sit in the view top bar, not the sidebar lane")
+        XCTAssertGreaterThan(newDocument.frame.midX, windowFrame.midX,
+                             "New, Open and Save should sit in the fixed right-hand toolbar group")
         XCTAssertLessThanOrEqual(newDocument.frame.maxX, openMenu.frame.minX,
                                  "New should be grouped with Open")
         XCTAssertLessThanOrEqual(openMenu.frame.maxX, saveDocument.frame.minX,
@@ -230,6 +232,10 @@ final class BriffMarkdownUITests: XCTestCase {
                                  "View and Edit should come immediately before the font resizer")
         XCTAssertLessThan(fontResizer.frame.minX - editMode.frame.maxX, 20,
                           "View and Edit should be adjacent to the font resizer")
+        XCTAssertLessThanOrEqual(saveDocument.frame.maxX, viewMode.frame.minX,
+                                 "New, Open and Save should come immediately before View and Edit")
+        XCTAssertLessThan(viewMode.frame.minX - saveDocument.frame.maxX, 20,
+                          "New, Open and Save should be adjacent to View and Edit")
         XCTAssertTrue(waitForCardCount(7), "Sample Vault should have seven thumbnail cards")
         let firstCard = element("file-card-01-welcome.md")
         waitFor(firstCard, "The welcome sample thumbnail should exist")
@@ -304,8 +310,11 @@ final class BriffMarkdownUITests: XCTestCase {
         waitForFontSize("16")
 
         // The left sidebar can be tucked away and brought back by shortcut.
+        let fixedActionsX = newDocument.frame.minX
         app.typeKey("s", modifierFlags: [.command, .control])
         waitForDisappearance(sidebar)
+        XCTAssertEqual(newDocument.frame.minX, fixedActionsX, accuracy: 1,
+                       "New, Open and Save should stay fixed when the sidebar is hidden")
         element("mode-preview").click()
         shot("12-sidebar-hidden-dark")
         app.typeKey("s", modifierFlags: [.command, .control])

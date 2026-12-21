@@ -13,8 +13,6 @@ struct TopBarView: View {
             .frame(width: model.showsFileSidebar ? AppLayoutMetrics.sidebarToolbarWidth : nil,
                    alignment: .leading)
 
-            documentActions
-
             if let document = model.selectedDocument {
                 verticalRule
                 fileIdentity(document)
@@ -23,6 +21,7 @@ struct TopBarView: View {
             Spacer(minLength: 16)
 
             HStack(spacing: 7) {
+                documentActions
                 modeSwitch
                 fontControls
                 themeButton
@@ -331,6 +330,7 @@ struct TopBarIconButton: View {
                     .fill(background)
             }
             .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .fixedSize(horizontal: title != nil, vertical: false)
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)

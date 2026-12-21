@@ -49,14 +49,31 @@ struct RootView: View {
             isDropTargeted = targeted
         }
         .alert(item: $model.alert) { alert in
-            Alert(
-                title: Text(alert.title),
-                message: Text(alert.message),
-                dismissButton: .default(Text("OK"))
-            )
+            switch alert.kind {
+            case .message:
+                return Alert(
+                    title: Text(alert.title),
+                    message: Text(alert.message),
+                    dismissButton: .default(Text("OK"))
+                )
+            case .defaultMarkdownHandler:
+                return Alert(
+                    title: Text(alert.title),
+                    message: Text(alert.message),
+                    primaryButton: .default(Text("Set as Default")) {
+                        model.acceptDefaultMarkdownHandler()
+                    },
+                    secondaryButton: .cancel(Text("Not Now")) {
+                        model.declineDefaultMarkdownHandler()
+                    }
+                )
+            }
         }
         .task {
             model.bootstrap()
+            if ProcessInfo.processInfo.environment["MARKDOWN_TEST_SUITE"] == nil {
+                model.offerDefaultMarkdownHandlerPromptIfNeeded()
+            }
             ExternalOpenCoordinator.shared.attach(model)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in

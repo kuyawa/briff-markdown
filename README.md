@@ -25,9 +25,9 @@ Requires macOS 14 or later.
 - **New and save** — create a new Markdown file from the **New** button in the
   top bar (or `⌘N`), and save edits at any time with **Save** (`⌘S`).
 - **Open a file** — open `.md`, `.markdown`, `.mdown`, `.mkd`, `.mkdn`, `.mdwn`,
-  `.mdtxt`, or `.txt` files with **Open File** (`⌘O`). Open, New, and Save sit
-  together in the top bar. A single file gets the whole window for a focused
-  read.
+  `.mdtxt`, or `.txt` files with **Open File** (`⌘O`). New, Open, and Save sit
+  together on the right of the top bar, just before View and Edit. A single
+  file gets the whole window for a focused read.
 - **Open a folder** — choose **Open Folder** (`⇧⌘O`) to browse every note in a
   searchable sidebar with thumbnail previews. Click a card to view that file;
   press the refresh button to pick up new files.
@@ -43,6 +43,10 @@ Requires macOS 14 or later.
   live. No account is needed and nothing is uploaded.
 - **Pick up where you left off** — Briff Markdown remembers the last folder or
   single file you opened and restores it on the next launch.
+- **Choose it as your default** — on first launch, Briff Markdown offers once to
+  become the default for Markdown files. It only changes your file associations
+  if you choose **Set as Default**; choose **Not Now** to keep your current
+  settings.
 - **Handles the details** — headings, lists, task lists, tables, code blocks
   with copy buttons, quotes and callouts, footnotes, math, diagrams, and local
   images all come through in the rendered view.

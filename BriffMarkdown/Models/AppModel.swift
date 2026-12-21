@@ -50,10 +50,16 @@ enum SaveState: Equatable, Sendable {
     case failed
 }
 
+enum AppAlertKind: Equatable, Sendable {
+    case message
+    case defaultMarkdownHandler
+}
+
 struct AppAlert: Identifiable, Sendable {
     let id = UUID()
     let title: String
     let message: String
+    var kind: AppAlertKind = .message
 }
 
 /// A one-shot request for the preview web view to scroll an anchor into view.
@@ -90,6 +96,7 @@ final class AppModel {
     private var autosaveTask: Task<Void, Never>?
     private var scanTask: Task<Void, Never>?
     private var scanToken: UUID?
+    private var didOfferDefaultMarkdownHandler = false
 
     private enum DefaultsKey {
         static let theme = "BriffMarkdown.appearance"
@@ -97,6 +104,7 @@ final class AppModel {
         static let lastFolderPath = "BriffMarkdown.lastFolderPath"
         static let lastFolderSelectionPath = "BriffMarkdown.lastFolderSelectionPath"
         static let lastSingleFilePath = "BriffMarkdown.lastSingleFilePath"
+        static let didOfferDefaultMarkdownHandler = "BriffMarkdown.didOfferDefaultMarkdownHandler"
     }
 
     init(defaults: UserDefaults = .standard, launchArguments: [String]? = nil) {
@@ -281,6 +289,48 @@ final class AppModel {
     func toggleFileSidebar() {
         guard isLibraryMode else { return }
         isFileSidebarVisible.toggle()
+    }
+
+    // MARK: - Default Markdown app
+
+    /// Offered once per installation, after the first normal launch. Nothing is
+    /// changed unless the user chooses “Set as Default”.
+    func offerDefaultMarkdownHandlerPromptIfNeeded() {
+        guard !didOfferDefaultMarkdownHandler,
+              !defaults.bool(forKey: DefaultsKey.didOfferDefaultMarkdownHandler) else { return }
+        didOfferDefaultMarkdownHandler = true
+        let extensions = MarkdownFileSupport.markdownExtensions
+            .map { ".\($0)" }
+            .joined(separator: ", ")
+        alert = AppAlert(
+            title: "Use Briff Markdown for Markdown files?",
+            message: "Make Briff Markdown the default app for \(extensions) files?\n\nNothing changes unless you choose Set as Default. You can change it later in Finder.",
+            kind: .defaultMarkdownHandler
+        )
+    }
+
+    func declineDefaultMarkdownHandler() {
+        defaults.set(true, forKey: DefaultsKey.didOfferDefaultMarkdownHandler)
+        alert = nil
+    }
+
+    func acceptDefaultMarkdownHandler() {
+        defaults.set(true, forKey: DefaultsKey.didOfferDefaultMarkdownHandler)
+        alert = nil
+        let appURL = Bundle.main.bundleURL
+        let types = MarkdownFileSupport.markdownContentTypes
+        Task { [weak self] in
+            do {
+                for type in types {
+                    try await NSWorkspace.shared.setDefaultApplication(at: appURL, toOpen: type)
+                }
+            } catch {
+                self?.alert = AppAlert(
+                    title: "Couldn’t set the default app",
+                    message: "Briff Markdown couldn’t become the default app for Markdown files. \(error.localizedDescription)"
+                )
+            }
+        }
     }
 
     // MARK: - Opening
