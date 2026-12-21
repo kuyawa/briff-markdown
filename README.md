@@ -78,8 +78,6 @@ Requires macOS 14 or later.
 | Welcome in the dark appearance | Filtered thumbnail shelf |
 | ![Math and diagrams](Screenshots/09-math-diagrams-dark.png) | ![Code — dark](Screenshots/10-code-samples-dark.png) |
 | Math and a diagram in the rendered page | A syntax-coloured code sample |
-| ![Single file — light](Screenshots/20-single-file-light.png) | ![Source editor — light](Screenshots/21-editor-light.png) |
-| A single file with no folder sidebar | The source editor in the light appearance |
 
 ## Privacy
 
