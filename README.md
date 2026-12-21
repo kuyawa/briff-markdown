@@ -13,12 +13,10 @@ Requires macOS 14 or later.
 | Reading | Editing |
 | :---: | :---: |
 | ![Sample Vault in dark mode](Screenshots/05-sample-folder-dark.png) | ![The Markdown source editor](Screenshots/13-editor-dark.png) |
-| The left-hand thumbnail shelf and rendered page in dark mode. | The source editor. |
 
 | Welcome | Light appearance |
 | :---: | :---: |
 | ![Briff Markdown welcome screen](Screenshots/02-welcome-light.png) | ![Sample Vault in light mode](Screenshots/06-sample-folder-light.png) |
-| A quiet start with Open File, Open Folder, or the Sample Vault. | A folder library in the light appearance. |
 
 ## What it does
 
@@ -72,20 +70,17 @@ Requires macOS 14 or later.
 
 ## More screenshots
 
-| | |
-| :--- | :--- |
-| ![Welcome — dark](Screenshots/03-welcome-dark.png) | ![Search — light](Screenshots/07-search-light.png) |
 | Welcome in the dark appearance | Filtered thumbnail shelf |
+| :---: | :---: |
+| ![Welcome — dark](Screenshots/03-welcome-dark.png) | ![Search — light](Screenshots/07-search-light.png) |
 
-| | |
-| :--- | :--- |
-| ![Math and diagrams](Screenshots/09-math-diagrams-dark.png) | ![Code — dark](Screenshots/10-code-samples-dark.png) |
 | Math and a diagram in the rendered page | A syntax-coloured code sample |
+| :---: | :---: |
+| ![Math and diagrams](Screenshots/09-math-diagrams-dark.png) | ![Code — dark](Screenshots/10-code-samples-dark.png) |
 
-| | |
-| :--- | :--- |
-| ![Larger text — dark](Screenshots/11-larger-text-dark.png) | ![Sidebar hidden — dark](Screenshots/12-sidebar-hidden-dark.png) |
 | Larger reading text | The sidebar hidden, reading full width |
+| :---: | :---: |
+| ![Larger text — dark](Screenshots/11-larger-text-dark.png) | ![Sidebar hidden — dark](Screenshots/12-sidebar-hidden-dark.png) |
 
 ## Privacy
 
