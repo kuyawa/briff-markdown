@@ -98,5 +98,7 @@ Run. Or build a Release copy with:
 ./scripts/build-app.sh
 ```
 
+## Apps for All
+
 Check more business apps at [briff.net](https://briff.net) – tools and games at [kuyawa.net](https://kuyawa.net)  
 Made with ♥️ by DeepSeek
