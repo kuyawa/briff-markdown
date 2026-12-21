@@ -50,10 +50,16 @@ enum SaveState: Equatable, Sendable {
     case failed
 }
 
+enum AppAlertKind: Equatable, Sendable {
+    case message
+    case confirmDefaultMarkdownApp
+}
+
 struct AppAlert: Identifiable, Sendable {
     let id = UUID()
     let title: String
     let message: String
+    var kind: AppAlertKind = .message
 }
 
 /// A one-shot request for the preview web view to scroll an anchor into view.
@@ -90,6 +96,7 @@ final class AppModel {
     private var autosaveTask: Task<Void, Never>?
     private var scanTask: Task<Void, Never>?
     private var scanToken: UUID?
+    private var isSettingDefaultMarkdownApp = false
 
     private enum DefaultsKey {
         static let theme = "BriffMarkdown.appearance"
@@ -285,18 +292,37 @@ final class AppModel {
 
     // MARK: - Default Markdown app
 
-    /// Called from the Briff Markdown menu. Choosing that menu item is itself
-    /// the explicit confirmation to change the default Markdown file handlers.
+    /// Called from the Briff Markdown menu. Nothing changes until the user
+    /// confirms the alert it presents.
+    func promptToSetDefaultMarkdownApp() {
+        let extensions = MarkdownFileSupport.markdownExtensions
+            .map { ".\($0)" }
+            .joined(separator: ", ")
+        alert = AppAlert(
+            title: "Set Briff Markdown as the default app?",
+            message: "Markdown files (\(extensions)) will open in Briff Markdown. You can change this later in Finder.",
+            kind: .confirmDefaultMarkdownApp
+        )
+    }
+
     func setDefaultMarkdownApp() {
+        guard !isSettingDefaultMarkdownApp else { return }
+        isSettingDefaultMarkdownApp = true
         let appURL = Bundle.main.bundleURL
         let types = MarkdownFileSupport.markdownContentTypes
-        Task { [weak self] in
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { self.isSettingDefaultMarkdownApp = false }
             do {
                 for type in types {
                     try await NSWorkspace.shared.setDefaultApplication(at: appURL, toOpen: type)
                 }
+                self.alert = AppAlert(
+                    title: "Default app updated",
+                    message: "Briff Markdown is now the default app for Markdown files."
+                )
             } catch {
-                self?.alert = AppAlert(
+                self.alert = AppAlert(
                     title: "Couldn’t set the default app",
                     message: "Briff Markdown couldn’t become the default app for Markdown files. \(error.localizedDescription)"
                 )

@@ -98,11 +98,13 @@ To make Briff Markdown open Markdown files by default:
 
 1. In the menu bar, choose **Briff Markdown → Set Briff Markdown as Default for
    Markdown Files**.
-2. This sets the default app for `.md`, `.markdown`, `.mdown`, `.mkd`, `.mkdn`,
-   `.mdwn`, and `.mdtxt` files.
+2. A confirmation appears. Choose **Set as Default** to continue, or **Cancel**
+   to leave your settings unchanged.
+3. If successful, Briff Markdown confirms that it is now the default app for
+   `.md`, `.markdown`, `.mdown`, `.mkd`, `.mkdn`, `.mdwn`, and `.mdtxt` files.
 
-Your current settings stay unchanged unless you choose that menu item. To
-change the default later, select a Markdown file in Finder and choose
+Your current settings stay unchanged unless you confirm. To change the default
+later, select a Markdown file in Finder and choose
 **File → Get Info → Open With**.
 
 ## Running from source

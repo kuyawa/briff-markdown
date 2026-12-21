@@ -7,7 +7,7 @@ struct BriffMarkdownCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .appInfo) {
             Button("Set Briff Markdown as Default for Markdown Files") {
-                model.setDefaultMarkdownApp()
+                model.promptToSetDefaultMarkdownApp()
             }
         }
 

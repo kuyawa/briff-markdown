@@ -345,6 +345,20 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(MarkdownFileSupport.extensions.contains("txt"))
     }
 
+    func testDefaultMarkdownMenuActionAsksForConfirmation() {
+        let pair = makeDefaults()
+        defer { pair.defaults.removePersistentDomain(forName: pair.suite) }
+        let model = makeModel(defaults: pair.defaults)
+
+        XCTAssertNil(model.alert)
+        model.promptToSetDefaultMarkdownApp()
+
+        XCTAssertEqual(model.alert?.kind, .confirmDefaultMarkdownApp)
+        XCTAssertEqual(model.alert?.title, "Set Briff Markdown as the default app?")
+        XCTAssertTrue(model.alert?.message.contains(".mdtxt") == true)
+        XCTAssertTrue(model.alert?.message.contains("You can change this later in Finder") == true)
+    }
+
     func testBootstrapOpensAPathSuppliedForTerminalLaunch() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("MarkdownLaunchPath-\(UUID().uuidString).md")

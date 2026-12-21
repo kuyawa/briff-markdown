@@ -49,11 +49,23 @@ struct RootView: View {
             isDropTargeted = targeted
         }
         .alert(item: $model.alert) { alert in
-            Alert(
-                title: Text(alert.title),
-                message: Text(alert.message),
-                dismissButton: .default(Text("OK"))
-            )
+            switch alert.kind {
+            case .message:
+                return Alert(
+                    title: Text(alert.title),
+                    message: Text(alert.message),
+                    dismissButton: .default(Text("OK"))
+                )
+            case .confirmDefaultMarkdownApp:
+                return Alert(
+                    title: Text(alert.title),
+                    message: Text(alert.message),
+                    primaryButton: .default(Text("Set as Default")) {
+                        model.setDefaultMarkdownApp()
+                    },
+                    secondaryButton: .cancel(Text("Cancel"))
+                )
+            }
         }
         .task {
             model.bootstrap()
