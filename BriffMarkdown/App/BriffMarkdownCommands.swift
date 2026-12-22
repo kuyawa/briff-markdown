@@ -28,13 +28,13 @@ struct BriffMarkdownCommands: Commands {
         CommandGroup(replacing: .saveItem) {
             Button("Save") { model.saveSelectedNow() }
                 .keyboardShortcut("s", modifiers: .command)
-                .disabled(model.selectedDocument == nil)
+                .disabled(!model.isSelectedDocumentReady)
         }
 
         CommandGroup(replacing: .printItem) {
             Button("Print…") { model.printDocument() }
                 .keyboardShortcut("p", modifiers: .command)
-                .disabled(model.selectedDocument == nil)
+                .disabled(!model.isSelectedDocumentReady)
         }
 
         CommandMenu("View") {
@@ -43,7 +43,7 @@ struct BriffMarkdownCommands: Commands {
                 .disabled(model.selectedDocument == nil)
             Button("Edit") { model.setMode(.edit) }
                 .keyboardShortcut("2", modifiers: .command)
-                .disabled(model.selectedDocument == nil)
+                .disabled(!model.isSelectedDocumentReady)
             Divider()
             Button("Toggle File Sidebar") { model.toggleFileSidebar() }
                 .keyboardShortcut("s", modifiers: [.command, .control])

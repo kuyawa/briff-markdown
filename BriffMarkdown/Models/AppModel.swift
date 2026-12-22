@@ -150,6 +150,14 @@ final class AppModel {
         }
     }
 
+    var hasPendingDocumentLoads: Bool {
+        documents.contains { $0.isLoading }
+    }
+
+    var isSelectedDocumentReady: Bool {
+        selectedDocument?.isLoaded == true
+    }
+
     var canDecreaseFontSize: Bool { fontSize > Self.minimumFontSize }
     var canIncreaseFontSize: Bool { fontSize < Self.maximumFontSize }
 
@@ -355,7 +363,7 @@ final class AppModel {
         flushAutosave()
         let panel = NSOpenPanel()
         panel.title = "Open Folder"
-        panel.message = "Choose a folder. Every Markdown file inside it will appear as a thumbnail on the left."
+        panel.message = "Choose a folder. Its top-level .md files will appear as thumbnails on the left."
         panel.prompt = "Open Folder"
         panel.allowedContentTypes = [.folder]
         panel.canChooseFiles = false
@@ -413,7 +421,7 @@ final class AppModel {
             return false
         }
 
-        if let folderURL, Self.fileIsInsideFolder(destination, folderURL) {
+        if let folderURL, Self.fileIsDirectlyInFolder(destination, folderURL) {
             openFolder(folderURL, selecting: destination, preferredMode: .edit)
         } else {
             guard openFile(destination) else { return false }
@@ -422,11 +430,9 @@ final class AppModel {
         return true
     }
 
-    private static func fileIsInsideFolder(_ file: URL, _ folder: URL) -> Bool {
-        let folderPath = folder.standardizedFileURL.path
-        let filePath = file.standardizedFileURL.path
-        let prefix = folderPath.hasSuffix("/") ? folderPath : folderPath + "/"
-        return filePath.hasPrefix(prefix)
+    private static func fileIsDirectlyInFolder(_ file: URL, _ folder: URL) -> Bool {
+        file.deletingLastPathComponent().standardizedFileURL
+            == folder.standardizedFileURL
     }
 
     func open(url: URL) {
@@ -507,7 +513,7 @@ final class AppModel {
         cancelScan()
 
         let folder = url.standardizedFileURL
-        let modeAfterScan = preferredMode ?? (keepViewState ? mode : nil)
+        let modeAfterLoading = preferredMode ?? (keepViewState ? mode : nil)
         let token = UUID()
         scanToken = token
         isLoadingFolder = true
@@ -523,9 +529,9 @@ final class AppModel {
                     result,
                     folder: folder,
                     preferredSelection: preferredSelection,
-                    modeAfterScan: modeAfterScan,
                     preserveSidebarVisibility: keepViewState
                 )
+                await self.loadFolderPreviews(token: token, preferredMode: modeAfterLoading)
             } catch is CancellationError {
                 return
             } catch {
@@ -541,7 +547,6 @@ final class AppModel {
         _ result: DocumentScanResult,
         folder: URL,
         preferredSelection: URL?,
-        modeAfterScan: ViewMode?,
         preserveSidebarVisibility: Bool
     ) {
         isLoadingFolder = false
@@ -559,9 +564,63 @@ final class AppModel {
         let preferredPath = preferredSelection?.standardizedFileURL.path
         let selected = result.documents.first { $0.url.standardizedFileURL.path == preferredPath }
         selectedDocumentID = (selected ?? result.documents.first)?.id
-        mode = modeAfterScan ?? .preview
+        // Hold off on restoring Edit mode until the first document is loaded.
+        mode = .preview
         saveState = result.documents.isEmpty ? .idle : .saved
         rememberFolder(folder, selecting: selected ?? result.documents.first)
+    }
+
+    /// Loads the selected placeholder first, then fills the rest of the cards
+    /// in asynchronously. Selecting a pending card makes it the next one.
+    private func loadFolderPreviews(token: UUID, preferredMode: ViewMode?) async {
+        var hasShownFirstDocument = false
+        while !Task.isCancelled, scanToken == token {
+            guard let id = nextPendingPreviewID else { return }
+            let loaded = await loadPreview(for: id, token: token)
+            guard !Task.isCancelled, scanToken == token else { return }
+
+            if loaded, selectedDocumentID == id, !hasShownFirstDocument {
+                mode = preferredMode ?? .preview
+                hasShownFirstDocument = true
+            } else if loaded, selectedDocument?.loadState.failureMessage != nil {
+                // The originally selected file couldn't be read. Show the
+                // first file that did load rather than leaving a dead pane.
+                selectedDocumentID = id
+                mode = preferredMode ?? .preview
+                hasShownFirstDocument = true
+            } else if loaded, selectedDocumentID == nil {
+                selectedDocumentID = id
+                mode = preferredMode ?? .preview
+                hasShownFirstDocument = true
+            }
+        }
+    }
+
+    private var nextPendingPreviewID: UUID? {
+        if let selected = selectedDocument, selected.isLoading {
+            return selected.id
+        }
+        return documents.first { $0.isLoading }?.id
+    }
+
+    @discardableResult
+    private func loadPreview(for id: UUID, token: UUID) async -> Bool {
+        guard let url = documents.first(where: { $0.id == id })?.url else { return false }
+        do {
+            let loaded = try await Task.detached(priority: .utility) {
+                try DocumentStore.loadDocument(at: url, relativeTo: nil)
+            }.value
+            guard !Task.isCancelled, scanToken == token,
+                  let index = documents.firstIndex(where: { $0.id == id }) else { return false }
+            documents[index].applyLoaded(loaded)
+            return true
+        } catch {
+            guard !Task.isCancelled, scanToken == token,
+                  let index = documents.firstIndex(where: { $0.id == id }) else { return false }
+            documents[index].markLoadFailed(error.localizedDescription)
+            scanFailureCount += 1
+            return false
+        }
     }
 
     private func openScatteredFiles(_ urls: [URL]) {
@@ -667,7 +726,7 @@ final class AppModel {
     }
 
     func setMode(_ newMode: ViewMode) {
-        if newMode == .edit, selectedDocument == nil { return }
+        if newMode == .edit, !isSelectedDocumentReady { return }
         guard newMode != mode else { return }
         if newMode == .preview { flushAutosave() }
         mode = newMode
@@ -721,6 +780,7 @@ final class AppModel {
 
     func updateSource(for id: UUID, text: String) {
         guard let index = documents.firstIndex(where: { $0.id == id }) else { return }
+        guard documents[index].isLoaded else { return }
         guard documents[index].content != text else { return }
 
         documents[index].replaceContent(with: text)
@@ -760,7 +820,7 @@ final class AppModel {
     }
 
     func printDocument() {
-        guard selectedDocument != nil else { return }
+        guard isSelectedDocumentReady else { return }
         flushAutosave()
         MarkdownPreviewView.Coordinator.printActiveDocument()
     }

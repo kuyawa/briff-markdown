@@ -50,10 +50,12 @@ final class AppModelTests: XCTestCase {
 
     private func waitForScan(_ model: AppModel, timeout: TimeInterval = 5) async {
         let deadline = Date().addingTimeInterval(timeout)
-        while model.isLoadingFolder && Date() < deadline {
+        while (model.isLoadingFolder || model.hasPendingDocumentLoads) && Date() < deadline {
             try? await Task.sleep(for: .milliseconds(25))
         }
         XCTAssertFalse(model.isLoadingFolder, "Folder scan did not finish within \(timeout)s")
+        XCTAssertFalse(model.hasPendingDocumentLoads,
+                       "Folder previews did not finish loading within \(timeout)s")
     }
 
     @discardableResult
@@ -78,14 +80,40 @@ final class AppModelTests: XCTestCase {
 
         XCTAssertEqual(
             model.documents.map(\.relativePath),
-            ["alpha.md", "nested/beta.markdown", "notes.txt", "zeta.md"]
+            ["alpha.md", "zeta.md"]
         )
+        XCTAssertTrue(model.documents.allSatisfy(\.isLoaded))
         XCTAssertEqual(model.selectedDocument?.relativePath, "alpha.md")
         XCTAssertEqual(model.mode, .preview)
         XCTAssertTrue(model.isLibraryMode)
         XCTAssertTrue(model.showsFileSidebar)
         XCTAssertNil(model.alert)
         XCTAssertEqual(model.saveState, .saved)
+    }
+
+    func testPlaceholderCannotBeEditedUntilItsContentLoads() {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MarkdownPlaceholder-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("unloaded.md")
+        let placeholder = MarkdownDocument(
+            placeholderAt: url,
+            relativePath: "unloaded.md",
+            modifiedAt: Date()
+        )
+        let model = makeModel()
+        model.documents = [placeholder]
+        model.selectedDocumentID = placeholder.id
+
+        XCTAssertTrue(model.hasPendingDocumentLoads)
+        XCTAssertFalse(model.isSelectedDocumentReady)
+
+        model.setMode(.edit)
+        XCTAssertEqual(model.mode, .preview)
+
+        model.updateSource(for: placeholder.id, text: "# Replacement")
+        XCTAssertEqual(model.selectedDocument?.content, "")
+        XCTAssertEqual(model.selectedDocument?.isDirty, false)
     }
 
     func testOpeningASingleFileHidesTheLibrarySidebar() async throws {
@@ -121,17 +149,17 @@ final class AppModelTests: XCTestCase {
         model.openFolder(root)
         await waitForScan(model)
 
-        model.searchText = "beta"
-        XCTAssertEqual(model.filteredDocuments.map(\.relativePath), ["nested/beta.markdown"])
+        model.searchText = "zeta"
+        XCTAssertEqual(model.filteredDocuments.map(\.relativePath), ["zeta.md"])
 
-        let beta = try XCTUnwrap(model.filteredDocuments.first)
+        let zeta = try XCTUnwrap(model.filteredDocuments.first)
         model.setMode(.edit)
-        model.selectDocument(beta.id)
+        model.selectDocument(zeta.id)
 
-        XCTAssertEqual(model.selectedDocumentID, beta.id)
+        XCTAssertEqual(model.selectedDocumentID, zeta.id)
         XCTAssertEqual(model.mode, .preview)
-        XCTAssertEqual(model.selectedDocument?.title, "Beta")
-        XCTAssertEqual(model.searchText, "beta")
+        XCTAssertEqual(model.selectedDocument?.title, "Zeta")
+        XCTAssertEqual(model.searchText, "zeta")
         XCTAssertNil(model.scrollRequest)
     }
 
@@ -209,7 +237,7 @@ final class AppModelTests: XCTestCase {
         model.refreshFolder()
         await waitForScan(model)
 
-        XCTAssertEqual(model.documents.count, 5)
+        XCTAssertEqual(model.documents.count, 3)
         XCTAssertEqual(model.documents.first?.relativePath, "aa-new.md")
         XCTAssertEqual(model.selectedDocument?.relativePath, "alpha.md")
         XCTAssertEqual(model.mode, .edit)
@@ -225,7 +253,7 @@ final class AppModelTests: XCTestCase {
         model.openDropped([zeta, notes])
         await waitForScan(model)
 
-        XCTAssertEqual(model.documents.count, 4)
+        XCTAssertEqual(model.documents.count, 2)
         XCTAssertEqual(model.selectedDocument?.relativePath, "zeta.md")
         XCTAssertEqual(model.folderURL?.standardizedFileURL, root.standardizedFileURL)
     }
@@ -282,7 +310,7 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(model.filteredDocuments.isEmpty)
 
         model.searchText = "  "
-        XCTAssertEqual(model.filteredDocuments.count, 4)
+        XCTAssertEqual(model.filteredDocuments.count, 2)
     }
 
     func testFontAndThemePreferencesClampAndPersist() {
@@ -379,8 +407,8 @@ final class AppModelTests: XCTestCase {
         let firstRun = makeModel(defaults: pair.defaults)
         firstRun.openFolder(root)
         await waitForScan(firstRun)
-        let beta = try XCTUnwrap(firstRun.documents.first { $0.relativePath == "nested/beta.markdown" })
-        firstRun.selectDocument(beta.id)
+        let zeta = try XCTUnwrap(firstRun.documents.first { $0.relativePath == "zeta.md" })
+        firstRun.selectDocument(zeta.id)
 
         let secondRun = makeModel(defaults: pair.defaults)
         secondRun.bootstrap()
@@ -388,8 +416,8 @@ final class AppModelTests: XCTestCase {
 
         XCTAssertEqual(secondRun.folderURL?.standardizedFileURL.path,
                        root.standardizedFileURL.path)
-        XCTAssertEqual(secondRun.documents.count, 4)
-        XCTAssertEqual(secondRun.selectedDocument?.relativePath, "nested/beta.markdown")
+        XCTAssertEqual(secondRun.documents.count, 2)
+        XCTAssertEqual(secondRun.selectedDocument?.relativePath, "zeta.md")
         XCTAssertEqual(secondRun.mode, .preview)
     }
 
@@ -424,13 +452,13 @@ final class AppModelTests: XCTestCase {
         model.openFolder(root)
         await waitForScan(model)
 
-        let requested = root.appendingPathComponent("nested/new-note")
+        let requested = root.appendingPathComponent("new-note")
         let created = requested.appendingPathExtension("md")
         XCTAssertTrue(model.createNewDocument(at: requested))
         await waitForScan(model)
 
         XCTAssertEqual(model.folderURL?.standardizedFileURL.path, root.standardizedFileURL.path)
-        XCTAssertEqual(model.documents.count, 5)
+        XCTAssertEqual(model.documents.count, 3)
         XCTAssertEqual(model.selectedDocument?.url.standardizedFileURL.path,
                        created.standardizedFileURL.path)
         XCTAssertEqual(model.mode, .edit)

@@ -270,6 +270,7 @@ private struct ThumbnailCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
                 ThumbnailSheet(outline: document.outline,
+                               loadState: document.loadState,
                                palette: palette,
                                isSelected: isSelected)
                     .frame(height: 108)
@@ -296,11 +297,25 @@ private struct ThumbnailCard: View {
                             .accessibilityLabel("Unsaved changes")
                     }
 
-                    Text("\(document.wordCount)w")
-                        .font(.system(size: 9.5, weight: .medium).monospacedDigit())
-                        .foregroundStyle(palette.faint)
-                        .padding(.top, 2)
-                        .help("\(document.wordCount) words")
+                    if document.isLoading {
+                        Image(systemName: "hourglass")
+                            .font(.system(size: 9.5, weight: .medium))
+                            .foregroundStyle(palette.faint)
+                            .padding(.top, 2)
+                            .help("Loading preview…")
+                    } else if document.loadState.failureMessage != nil {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 9.5, weight: .medium))
+                            .foregroundStyle(palette.warning)
+                            .padding(.top, 2)
+                            .help("Couldn’t read this file")
+                    } else {
+                        Text("\(document.wordCount)w")
+                            .font(.system(size: 9.5, weight: .medium).monospacedDigit())
+                            .foregroundStyle(palette.faint)
+                            .padding(.top, 2)
+                            .help("\(document.wordCount) words")
+                    }
                 }
                 .padding(.horizontal, 11)
                 .padding(.top, 8)
@@ -331,16 +346,27 @@ private struct ThumbnailCard: View {
         .help("Show \(document.fileName) in Preview")
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(document.title), \(document.relativePath)")
-        .accessibilityValue(isSelected ? "Selected, \(document.wordCount) words"
-                                       : "\(document.wordCount) words")
+        .accessibilityValue(accessibilityValue)
         .accessibilityAddTraits(.isButton)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("file-card-\(document.fileName)")
+    }
+
+    private var accessibilityValue: String {
+        if document.isLoading {
+            return isSelected ? "Selected, loading preview" : "Loading preview"
+        }
+        if document.loadState.failureMessage != nil {
+            return isSelected ? "Selected, preview unavailable" : "Preview unavailable"
+        }
+        let words = "\(document.wordCount) words"
+        return isSelected ? "Selected, \(words)" : words
     }
 }
 
 private struct ThumbnailSheet: View {
     let outline: DocumentOutline
+    let loadState: DocumentLoadState
     let palette: AppPalette
     let isSelected: Bool
 
@@ -388,25 +414,35 @@ private struct ThumbnailSheet: View {
                     .foregroundStyle(palette.text)
                     .lineLimit(1)
 
-                let shownLines = Array(outline.lines.prefix(outline.tags.isEmpty ? 3 : 2))
-
-                if shownLines.isEmpty {
-                    Text("Empty document")
+                if loadState.isLoading {
+                    ThumbnailSkeleton(palette: palette)
+                } else if loadState.failureMessage != nil {
+                    Text("Preview unavailable")
                         .font(.system(size: 9.5, weight: .regular))
                         .italic()
                         .foregroundStyle(palette.faint)
                         .padding(.top, 1)
                 } else {
-                    VStack(alignment: .leading, spacing: 3) {
-                        ForEach(Array(shownLines.enumerated()), id: \.offset) { _, line in
-                            ThumbnailLine(line: line, palette: palette)
+                    let shownLines = Array(outline.lines.prefix(outline.tags.isEmpty ? 3 : 2))
+
+                    if shownLines.isEmpty {
+                        Text("Empty document")
+                            .font(.system(size: 9.5, weight: .regular))
+                            .italic()
+                            .foregroundStyle(palette.faint)
+                            .padding(.top, 1)
+                    } else {
+                        VStack(alignment: .leading, spacing: 3) {
+                            ForEach(Array(shownLines.enumerated()), id: \.offset) { _, line in
+                                ThumbnailLine(line: line, palette: palette)
+                            }
                         }
                     }
                 }
 
                 Spacer(minLength: 0)
 
-                if !outline.tags.isEmpty {
+                if loadState == .loaded, !outline.tags.isEmpty {
                     HStack(spacing: 4) {
                         ForEach(outline.tags.prefix(3), id: \.self) { tag in
                             Text(tag)
@@ -431,6 +467,26 @@ private struct ThumbnailSheet: View {
             .padding(.top, 10)
             .padding(.bottom, 9)
         }
+    }
+}
+
+private struct ThumbnailSkeleton: View {
+    let palette: AppPalette
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .fill(palette.field)
+                .frame(width: 196, height: 6)
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .fill(palette.field)
+                .frame(width: 142, height: 6)
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .fill(palette.field)
+                .frame(width: 172, height: 6)
+        }
+        .padding(.top, 3)
+        .accessibilityHidden(true)
     }
 }
 

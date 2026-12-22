@@ -108,12 +108,18 @@ final class DocumentOutlineTests: XCTestCase {
             .appendingPathComponent("BriffMarkdown/Resources/Samples", isDirectory: true)
         let result = try DocumentStore.scanFolder(at: root)
 
-        XCTAssertGreaterThanOrEqual(result.documents.count, 7)
+        XCTAssertEqual(result.documents.count, 7)
         XCTAssertEqual(result.documents.first?.relativePath, "01-welcome.md")
-        XCTAssertTrue(result.documents.contains { $0.relativePath == "Guides/keyboard-shortcuts.md" })
+        XCTAssertTrue(result.documents.contains { $0.relativePath == "keyboard-shortcuts.md" })
         XCTAssertTrue(result.documents.contains { $0.relativePath == "03-math-and-diagrams.md" })
+        XCTAssertTrue(result.documents.allSatisfy { !$0.relativePath.contains("/") })
+        XCTAssertTrue(result.documents.allSatisfy(\.isLoading))
         XCTAssertTrue(result.failures.isEmpty)
-        XCTAssertTrue(result.documents.first?.outline.tags.contains("Mermaid") == true)
-        XCTAssertTrue(result.documents.allSatisfy { $0.outline.wordCount > 0 })
+
+        let loaded = try result.documents.map {
+            try DocumentStore.loadDocument(at: $0.url, relativeTo: root)
+        }
+        XCTAssertTrue(loaded.first?.outline.tags.contains("Mermaid") == true)
+        XCTAssertTrue(loaded.allSatisfy { $0.outline.wordCount > 0 })
     }
 }

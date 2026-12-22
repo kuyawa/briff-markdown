@@ -27,9 +27,11 @@ Requires macOS 14 or later.
   `.mdtxt`, or `.txt` files with **Open File** (`⌘O`). New, Open, and Save sit
   together on the right of the top bar, just before View and Edit. A single
   file gets the whole window for a focused read.
-- **Open a folder** — choose **Open Folder** (`⇧⌘O`) to browse every note in a
-  searchable sidebar with thumbnail previews. Click a card to view that file;
-  press the refresh button to pick up new files.
+- **Open a folder** — choose **Open Folder** (`⇧⌘O`) to browse the top-level
+  `.md` files in a searchable sidebar with thumbnail previews. Subfolders are
+  not scanned. Cards appear first; the selected file opens immediately and the
+  other previews fill in asynchronously. Press the refresh button to pick up
+  new files.
 - **Read or edit** — use **View** and **Edit** in the top bar (or `⌘1` and
   `⌘2`) to switch between the rendered page and the Markdown source. Both stay
   in sync.

@@ -18,23 +18,35 @@ struct DocumentWorkspaceView: View {
             VStack(spacing: 0) {
                 ZStack {
                     if let document = model.selectedDocument {
-                        MarkdownPreviewView(
-                            document: document,
-                            isDark: palette.isDark,
-                            fontSize: model.fontSize,
-                            scrollRequest: model.scrollRequest,
-                            isVisible: model.mode == .preview
-                        ) { href in
-                            if let current = model.selectedDocument {
-                                model.handleOpenLink(href, from: current)
+                        if document.isLoading {
+                            DocumentLoadingPane(document: document, palette: palette)
+                        } else if let message = document.loadState.failureMessage {
+                            DocumentLoadFailurePane(
+                                document: document,
+                                message: message,
+                                palette: palette
+                            ) {
+                                model.refreshFolder()
                             }
-                        }
-                        .opacity(model.mode == .preview ? 1 : 0)
-                        .allowsHitTesting(model.mode == .preview)
-                        .accessibilityHidden(model.mode != .preview)
+                        } else {
+                            MarkdownPreviewView(
+                                document: document,
+                                isDark: palette.isDark,
+                                fontSize: model.fontSize,
+                                scrollRequest: model.scrollRequest,
+                                isVisible: model.mode == .preview
+                            ) { href in
+                                if let current = model.selectedDocument {
+                                    model.handleOpenLink(href, from: current)
+                                }
+                            }
+                            .opacity(model.mode == .preview ? 1 : 0)
+                            .allowsHitTesting(model.mode == .preview)
+                            .accessibilityHidden(model.mode != .preview)
 
-                        if model.mode == .edit {
-                            EditorPane(model: model, document: document, palette: palette)
+                            if model.mode == .edit {
+                                EditorPane(model: model, document: document, palette: palette)
+                            }
                         }
                     } else {
                         EmptyFolderPane(model: model, palette: palette)
@@ -60,23 +72,32 @@ private struct DocumentStatusBar: View {
     var body: some View {
         HStack(spacing: 7) {
             if let document = model.selectedDocument {
-                Text("\(document.wordCount) words")
-                    .accessibilityIdentifier("word-count")
+                switch document.loadState {
+                case .placeholder:
+                    Text("Loading preview…")
+                        .accessibilityIdentifier("word-count")
+                case .failed:
+                    Text("Couldn’t load document")
+                        .accessibilityIdentifier("word-count")
+                case .loaded:
+                    Text("\(document.wordCount) words")
+                        .accessibilityIdentifier("word-count")
 
-                statusDot
+                    statusDot
 
-                Text(document.wordCount > 0 ? "\(max(1, document.outline.readingMinutes)) min read"
-                                             : "Empty document")
+                    Text(document.wordCount > 0 ? "\(max(1, document.outline.readingMinutes)) min read"
+                                                 : "Empty document")
 
-                statusDot
+                    statusDot
 
-                Text(model.mode == .edit ? "Markdown source" : "Preview")
-                    .accessibilityIdentifier("active-mode-label")
+                    Text(model.mode == .edit ? "Markdown source" : "Preview")
+                        .accessibilityIdentifier("active-mode-label")
+                }
             }
 
             Spacer(minLength: 8)
 
-            if model.selectedDocument != nil {
+            if model.isSelectedDocumentReady {
                 saveIndicator
             }
         }
@@ -140,6 +161,68 @@ private struct DocumentStatusBar: View {
     }
 }
 
+private struct DocumentLoadingPane: View {
+    let document: MarkdownDocument
+    let palette: AppPalette
+
+    var body: some View {
+        VStack(spacing: 12) {
+            ProgressView()
+                .progressViewStyle(.circular)
+                .controlSize(.regular)
+                .tint(palette.accent)
+
+            Text("Loading “\(document.title)”…")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(palette.text)
+
+            Text("Preparing the preview.")
+                .font(.system(size: 11.5))
+                .foregroundStyle(palette.muted)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(palette.canvas)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Loading preview for \(document.fileName)")
+        .accessibilityIdentifier("document-loading")
+    }
+}
+
+private struct DocumentLoadFailurePane: View {
+    let document: MarkdownDocument
+    let message: String
+    let palette: AppPalette
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 11) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.system(size: 27, weight: .light))
+                .foregroundStyle(palette.warning)
+
+            Text("Couldn’t read “\(document.fileName)”")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(palette.text)
+
+            Text(message)
+                .font(.system(size: 12.5))
+                .foregroundStyle(palette.muted)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 380)
+
+            Button("Rescan Folder", action: retry)
+                .buttonStyle(.plain)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(palette.accent)
+        }
+        .padding(30)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(palette.canvas)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("document-load-failed")
+    }
+}
+
 private struct EmptyFolderPane: View {
     let model: AppModel
     let palette: AppPalette
@@ -177,7 +260,7 @@ private struct EmptyFolderPane: View {
                 .foregroundStyle(palette.text)
                 .padding(.bottom, 8)
 
-            Text("“\(model.folderURL?.lastPathComponent ?? "This folder")” doesn’t contain any .md or .txt documents. Add a note or choose another folder.")
+            Text("“\(model.folderURL?.lastPathComponent ?? "This folder")” doesn’t contain any top-level .md documents. Add a note or choose another folder.")
                 .font(.system(size: 13.5))
                 .foregroundStyle(palette.muted)
                 .multilineTextAlignment(.center)

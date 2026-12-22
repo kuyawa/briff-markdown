@@ -34,19 +34,17 @@ final class DocumentStoreTests: XCTestCase {
         return (root, alpha, beta)
     }
 
-    func testScanFolderSortsNaturallyAndSkipsDependenciesAndNonMarkdown() throws {
+    func testScanFolderListsOnlyTopLevelMarkdownFilesAsPlaceholders() throws {
         let (root, _, _) = try library()
 
         let result = try DocumentStore.scanFolder(at: root)
 
-        XCTAssertEqual(
-            result.documents.map(\.relativePath),
-            ["alpha.md", "nested/beta.markdown", "notes.txt", "zeta.md"]
-        )
+        XCTAssertEqual(result.documents.map(\.relativePath), ["alpha.md", "zeta.md"])
         XCTAssertTrue(result.failures.isEmpty)
+        XCTAssertTrue(result.documents.allSatisfy(\.isLoading))
+        XCTAssertTrue(result.documents.allSatisfy { $0.content.isEmpty && $0.outline.lines.isEmpty })
         XCTAssertEqual(result.documents.first?.outline.title, "Alpha")
-        XCTAssertEqual(result.documents.map(\.fileName),
-                       ["alpha.md", "beta.markdown", "notes.txt", "zeta.md"])
+        XCTAssertEqual(result.documents.map(\.fileName), ["alpha.md", "zeta.md"])
     }
 
     func testLoadSingleFileUsesFileNameAsFallbackTitleAndHasNoRelativeParents() throws {

@@ -60,8 +60,8 @@ struct TopBarView: View {
                 documentActionLabel(systemName: "square.and.arrow.down", title: "Save")
             }
             .buttonStyle(.plain)
-            .disabled(model.selectedDocument == nil)
-            .opacity(model.selectedDocument == nil ? 0.34 : 1)
+            .disabled(!model.isSelectedDocumentReady)
+            .opacity(model.isSelectedDocumentReady ? 1 : 0.34)
             .help("Save (⌘S)")
             .accessibilityLabel("Save")
             .accessibilityIdentifier("save-document")
@@ -72,8 +72,8 @@ struct TopBarView: View {
                 documentActionLabel(systemName: "printer", title: "Print")
             }
             .buttonStyle(.plain)
-            .disabled(model.selectedDocument == nil)
-            .opacity(model.selectedDocument == nil ? 0.34 : 1)
+            .disabled(!model.isSelectedDocumentReady)
+            .opacity(model.isSelectedDocumentReady ? 1 : 0.34)
             .help("Print (⌘P)")
             .accessibilityLabel("Print")
             .accessibilityIdentifier("print-document")
@@ -224,7 +224,7 @@ struct TopBarView: View {
                 palette: palette,
                 title: "Edit",
                 isSelected: model.mode == .edit,
-                isEnabled: model.selectedDocument != nil
+                isEnabled: model.isSelectedDocumentReady
             ) {
                 model.setMode(.edit)
             }

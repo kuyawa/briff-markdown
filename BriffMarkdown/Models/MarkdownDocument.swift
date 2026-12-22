@@ -351,7 +351,24 @@ struct DocumentOutline: Hashable, Sendable {
     }
 }
 
-/// One Markdown document loaded into the workspace.
+enum DocumentLoadState: Equatable, Sendable {
+    /// The file is listed, but its content and outline are still being read.
+    case placeholder
+    case loaded
+    case failed(String)
+
+    var isLoading: Bool {
+        if case .placeholder = self { return true }
+        return false
+    }
+
+    var failureMessage: String? {
+        if case .failed(let message) = self { return message }
+        return nil
+    }
+}
+
+/// One Markdown document in the workspace.
 struct MarkdownDocument: Identifiable, Equatable, Sendable {
     let id: UUID
     let url: URL
@@ -360,11 +377,14 @@ struct MarkdownDocument: Identifiable, Equatable, Sendable {
     var content: String
     var savedContent: String
     var outline: DocumentOutline
+    var loadState: DocumentLoadState = .loaded
 
     var isDirty: Bool { content != savedContent }
     var fileName: String { url.lastPathComponent }
     var title: String { outline.title }
     var wordCount: Int { outline.wordCount }
+    var isLoading: Bool { loadState.isLoading }
+    var isLoaded: Bool { loadState == .loaded }
 
     init(
         id: UUID = UUID(),
@@ -384,6 +404,30 @@ struct MarkdownDocument: Identifiable, Equatable, Sendable {
             from: content,
             fallbackTitle: ReadableTitle.from(fileName: url.lastPathComponent)
         )
+    }
+
+    /// A lightweight card placeholder created by the shallow folder listing.
+    /// No file content is read until the model asks for this document.
+    init(placeholderAt url: URL, relativePath: String, modifiedAt: Date) {
+        self.init(
+            url: url,
+            relativePath: relativePath,
+            modifiedAt: modifiedAt,
+            content: ""
+        )
+        self.loadState = .placeholder
+    }
+
+    mutating func applyLoaded(_ loaded: MarkdownDocument) {
+        modifiedAt = loaded.modifiedAt
+        content = loaded.content
+        savedContent = loaded.savedContent
+        outline = loaded.outline
+        loadState = .loaded
+    }
+
+    mutating func markLoadFailed(_ message: String) {
+        loadState = .failed(message)
     }
 
     mutating func replaceContent(with text: String) {

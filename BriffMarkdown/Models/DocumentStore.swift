@@ -19,20 +19,18 @@ enum MarkdownFileSupport {
         return types
     }
 
-    /// Directories that never contain notes worth listing and often contain
-    /// thousands of dependency READMEs. Skipping them keeps a folder scan
-    /// quick on real project folders.
-    static let skippedDirectoryNames: Set<String> = [
-        ".git", ".hg", ".svn", ".build", ".next", ".venv",
-        "node_modules", "deriveddata", "pods", "__pycache__", "venv",
-    ]
-
     /// 12 MB is far beyond a normal Markdown note and keeps an accidental
     /// selection of a huge plain-text log from blocking the UI.
     static let maximumFileSize = 12_000_000
 
     static func isSupported(_ url: URL) -> Bool {
         extensions.contains(url.pathExtension.lowercased())
+    }
+
+    /// Folder libraries deliberately list only immediate `.md` files. They do
+    /// not recurse into subfolders or try to read unrelated text formats.
+    static func isListedInFolder(_ url: URL) -> Bool {
+        url.pathExtension.lowercased() == "md"
     }
 
     static var openPanelContentTypes: [UTType] {
@@ -103,49 +101,46 @@ enum DocumentStore {
             throw DocumentStoreError.notDirectory(folder.lastPathComponent)
         }
 
-        let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey,
-                                      .contentModificationDateKey, .fileSizeKey]
-        guard let enumerator = manager.enumerator(
-            at: folder,
-            includingPropertiesForKeys: keys,
-            options: [.skipsHiddenFiles, .skipsPackageDescendants]
-        ) else {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .contentModificationDateKey]
+        let entries: [URL]
+        do {
+            entries = try manager.contentsOfDirectory(
+                at: folder,
+                includingPropertiesForKeys: Array(keys),
+                options: [.skipsHiddenFiles]
+            )
+        } catch {
             throw DocumentStoreError.unreadable(folder.lastPathComponent,
-                                                "The folder couldn’t be enumerated.")
+                                                error.localizedDescription)
         }
 
-        var candidates: [URL] = []
-        for case let item as URL in enumerator {
-            try Task.checkCancellation()
-            let values = try? item.resourceValues(forKeys: Set(keys))
-            if values?.isDirectory == true {
-                if MarkdownFileSupport.skippedDirectoryNames.contains(item.lastPathComponent.lowercased()) {
-                    enumerator.skipDescendants()
-                }
+        var candidates: [(url: URL, modifiedAt: Date)] = []
+        for item in entries where MarkdownFileSupport.isListedInFolder(item) {
+            let values = try? item.resourceValues(forKeys: keys)
+            guard values?.isRegularFile == true else {
                 continue
             }
-            if values?.isRegularFile == true, MarkdownFileSupport.isSupported(item) {
-                candidates.append(item)
-            }
+            candidates.append((
+                url: item.standardizedFileURL,
+                modifiedAt: values?.contentModificationDate ?? Date.distantPast
+            ))
         }
 
         candidates.sort {
-            $0.path.localizedStandardCompare($1.path) == .orderedAscending
+            $0.url.lastPathComponent.localizedStandardCompare($1.url.lastPathComponent)
+                == .orderedAscending
         }
 
-        var documents: [MarkdownDocument] = []
-        var failures: [DocumentLoadFailure] = []
-        for url in candidates {
-            try Task.checkCancellation()
-            do {
-                documents.append(try loadDocument(at: url, relativeTo: folder))
-            } catch {
-                failures.append(DocumentLoadFailure(url: url,
-                                                    message: error.localizedDescription))
-            }
+        // Listing is deliberately cheap: the caller shows these placeholders
+        // immediately, loads the selected note, then fills in the rest.
+        let documents = candidates.map {
+            MarkdownDocument(
+                placeholderAt: $0.url,
+                relativePath: relativePath(of: $0.url, from: folder),
+                modifiedAt: $0.modifiedAt
+            )
         }
-
-        return DocumentScanResult(documents: documents, failures: failures)
+        return DocumentScanResult(documents: documents, failures: [])
     }
 
     static func loadDocument(at url: URL, relativeTo root: URL? = nil) throws -> MarkdownDocument {
