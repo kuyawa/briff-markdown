@@ -8,6 +8,12 @@ automatically.
 
 Requires macOS 14 or later.
 
+## Download for macOS
+
+Download the latest signed and notarized release from [GitHub Releases](https://github.com/kuyawa/briff-markdown/releases).
+Unzip `Briff-Markdown-1.0.0.zip`, move **Briff Markdown.app** to Applications, and open it.
+The app is signed with a Developer ID Application certificate and notarized by Apple.
+
 ## Screenshots
 
 | Reading | Editing |
@@ -128,6 +134,25 @@ macOS icon grid:
 ```bash
 swift scripts/make_icon.swift
 ```
+
+## Signed and notarized release
+
+The App Store package and the GitHub download are separate builds. To build and
+notarize the GitHub distribution zip, install a Developer ID Application
+certificate and an App Store Connect API key, then set these environment
+variables for the key and run the script:
+
+```bash
+export NOTARYTOOL_KEY_PATH=/path/to/AuthKey_ABC123.p8
+export NOTARYTOOL_KEY_ID=ABC123
+export NOTARYTOOL_ISSUER_ID=00000000-0000-0000-0000-000000000000
+./scripts/notarize-developer-id.sh
+```
+
+The script archives and exports with Developer ID signing and the hardened
+runtime, submits a temporary zip to `notarytool`, staples the ticket to the app,
+checks Gatekeeper acceptance, and writes `build/DeveloperID/Briff-Markdown-1.0.0.zip`.
+It does not modify the App Store package or its archive.
 
 ## Apps for All
 

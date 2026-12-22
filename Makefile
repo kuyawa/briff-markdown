@@ -6,7 +6,7 @@ XCODE_TEST = xcodebuild -project $(PROJECT) -scheme $(SCHEME) \
 	-configuration Debug -derivedDataPath $(DERIVED) -destination '$(DESTINATION)' \
 	CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual
 
-.PHONY: app build project unit-test ui-test test preview-js icon archive run clean
+.PHONY: app build project unit-test ui-test test preview-js icon archive notarize run clean
 
 app build:
 	./scripts/build-app.sh Release
@@ -31,6 +31,9 @@ icon:
 
 archive:
 	./scripts/archive-appstore.sh
+
+notarize:
+	./scripts/notarize-developer-id.sh
 
 run: app
 	open "build/Briff Markdown.app"
