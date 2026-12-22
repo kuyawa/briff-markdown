@@ -121,6 +121,14 @@ Run. Or build a Release copy with:
 ./scripts/build-app.sh
 ```
 
+The app icon and top-bar mark are generated from
+[`Design/AppIconSource.jpg`](Design/AppIconSource.jpg) on Apple’s 824-on-1024
+macOS icon grid:
+
+```bash
+swift scripts/make_icon.swift
+```
+
 ## Apps for All
 
 Check more business apps at [briff.net](https://briff.net) – tools and games at [kuyawa.net/apps](https://kuyawa.net/apps)  
