@@ -15,6 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT_NAME = "BriffMarkdown"
+APP_PRODUCT_NAME = "Briff Markdown"
+APP_MODULE_NAME = "BriffMarkdown"
 BUNDLE_ID = "net.briff.markdown"
 TEST_BUNDLE_ID = "net.briff.markdown.tests"
 DEPLOYMENT_TARGET = "14.0"
@@ -35,14 +37,17 @@ TEST_SOURCES = discover("BriffMarkdownTests", ".swift")
 UI_TEST_SOURCES = discover("BriffMarkdownUITests", ".swift")
 
 # Real files and folder references copied into Contents/Resources.
+PRIVACY_MANIFEST = "BriffMarkdown/Resources/PrivacyInfo.xcprivacy"
+ENTITLEMENTS = ["BriffMarkdown/BriffMarkdown.entitlements"]
 RESOURCES = [
     "BriffMarkdown/Resources/AppIcon.icns",
     "BriffMarkdown/Resources/BrandMark.png",
+    PRIVACY_MANIFEST,
     "BriffMarkdown/Resources/Web",
     "BriffMarkdown/Resources/Samples",
 ]
 INFO_PLIST = "BriffMarkdown/Info.plist"
-ALL_FILES = APP_SOURCES + TEST_SOURCES + UI_TEST_SOURCES + RESOURCES + [INFO_PLIST]
+ALL_FILES = APP_SOURCES + TEST_SOURCES + UI_TEST_SOURCES + RESOURCES + [INFO_PLIST] + ENTITLEMENTS
 
 
 def uid(*parts: str) -> str:
@@ -117,6 +122,8 @@ FILE_TYPES = {
     ".png": "image.png",
     ".json": "text.json",
     ".md": "net.daringfireball.markdown",
+    ".entitlements": "text.plist.entitlements",
+    ".xcprivacy": "text.xml",
 }
 
 
@@ -171,7 +178,7 @@ add("/* End PBXContainerItemProxy section */")
 
 # PBXFileReference
 add("\n/* Begin PBXFileReference section */")
-add(f"\t\t{ID['app_product']} /* {PROJECT_NAME}.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = {PROJECT_NAME}.app; sourceTree = BUILT_PRODUCTS_DIR; }};")
+add(f"\t\t{ID['app_product']} /* {APP_PRODUCT_NAME}.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = \"{APP_PRODUCT_NAME}.app\"; sourceTree = BUILT_PRODUCTS_DIR; }};")
 add(f"\t\t{ID['test_product']} /* {PROJECT_NAME}Tests.xctest */ = {{isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = {PROJECT_NAME}Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; }};")
 add(f"\t\t{ID['ui_test_product']} /* {PROJECT_NAME}UITests.xctest */ = {{isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = {PROJECT_NAME}UITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; }};")
 for path in ALL_FILES:
@@ -214,6 +221,8 @@ for name in TOP_GROUPS:
     add(f"\t\t\t\t{ID['group_' + name]} /* {name} */,")
 add(f"\t\t\t\t{ID['group_Resources']} /* Resources */,")
 add(f"\t\t\t\t{FILE_REF[INFO_PLIST]} /* Info.plist */,")
+for path in ENTITLEMENTS:
+    add(f"\t\t\t\t{FILE_REF[path]} /* {Path(path).name} */,")
 add("\t\t\t);")
 add(f"\t\t\tpath = {PROJECT_NAME};")
 add("\t\t\tsourceTree = \"<group>\";")
@@ -264,7 +273,7 @@ add("\t\t};")
 add(f"\t\t{ID['products_group']} /* Products */ = {{")
 add("\t\t\tisa = PBXGroup;")
 add("\t\t\tchildren = (")
-add(f"\t\t\t\t{ID['app_product']} /* {PROJECT_NAME}.app */,")
+add(f"\t\t\t\t{ID['app_product']} /* {APP_PRODUCT_NAME}.app */,")
 add(f"\t\t\t\t{ID['test_product']} /* {PROJECT_NAME}Tests.xctest */,")
 add(f"\t\t\t\t{ID['ui_test_product']} /* {PROJECT_NAME}UITests.xctest */,")
 add("\t\t\t);")
@@ -288,8 +297,8 @@ add("\t\t\t);")
 add("\t\t\tdependencies = (")
 add("\t\t\t);")
 add(f"\t\t\tname = {PROJECT_NAME};")
-add(f"\t\t\tproductName = {PROJECT_NAME};")
-add(f"\t\t\tproductReference = {ID['app_product']} /* {PROJECT_NAME}.app */;")
+add(f"\t\t\tproductName = \"{APP_PRODUCT_NAME}\";")
+add(f"\t\t\tproductReference = {ID['app_product']} /* {APP_PRODUCT_NAME}.app */;")
 add("\t\t\tproductType = \"com.apple.product-type.application\";")
 add("\t\t};")
 
@@ -490,9 +499,19 @@ APP_COMMON = [
     ("LD_RUNPATH_SEARCH_PATHS", '(\n\t\t\t\t\t"$(inherited)",\n\t\t\t\t\t"@executable_path/../Frameworks",\n\t\t\t\t)'),
     ("MARKETING_VERSION", "1.0.0"),
     ("PRODUCT_BUNDLE_IDENTIFIER", BUNDLE_ID),
-    ("PRODUCT_NAME", '"$(TARGET_NAME)"'),
+    ("PRODUCT_MODULE_NAME", APP_MODULE_NAME),
+    ("PRODUCT_NAME", f'"{APP_PRODUCT_NAME}"'),
     ("SWIFT_EMIT_LOC_STRINGS", "NO"),
     ("SWIFT_STRICT_CONCURRENCY", "complete"),
+]
+
+APP_RELEASE_ONLY = [
+    ("CODE_SIGN_ENTITLEMENTS", '"BriffMarkdown/BriffMarkdown.entitlements"'),
+    ("CODE_SIGN_IDENTITY", '"Apple Development"'),
+    ("CODE_SIGN_STYLE", "Automatic"),
+    ("DEVELOPMENT_TEAM", "8ZHG6P989M"),
+    ("ENABLE_APP_SANDBOX", "YES"),
+    ("ENABLE_HARDENED_RUNTIME", "YES"),
 ]
 
 TEST_COMMON = [
@@ -508,7 +527,7 @@ TEST_COMMON = [
     ("PRODUCT_NAME", '"$(TARGET_NAME)"'),
     ("SWIFT_EMIT_LOC_STRINGS", "NO"),
     ("SWIFT_STRICT_CONCURRENCY", "complete"),
-    ("TEST_HOST", f'"$(BUILT_PRODUCTS_DIR)/{PROJECT_NAME}.app/Contents/MacOS/{PROJECT_NAME}"'),
+    ("TEST_HOST", f'"$(BUILT_PRODUCTS_DIR)/{APP_PRODUCT_NAME}.app/Contents/MacOS/{APP_PRODUCT_NAME}"'),
 ]
 
 UI_TEST_COMMON = [
@@ -543,7 +562,8 @@ add("\n/* Begin XCBuildConfiguration section */")
 write_config(ID["config_project_debug"], "Debug", PROJECT_DEBUG)
 write_config(ID["config_project_release"], "Release", PROJECT_RELEASE)
 write_config(ID["config_app_debug"], "Debug", sorted(APP_COMMON))
-write_config(ID["config_app_release"], "Release", sorted(APP_COMMON))
+write_config(ID["config_app_release"], "Release",
+             sorted({**dict(APP_COMMON), **dict(APP_RELEASE_ONLY)}.items()))
 write_config(ID["config_test_debug"], "Debug", sorted(TEST_COMMON))
 write_config(ID["config_test_release"], "Release", sorted(TEST_COMMON))
 write_config(ID["config_ui_debug"], "Debug", sorted(UI_TEST_COMMON))
@@ -593,7 +613,7 @@ scheme = f"""<?xml version="1.0" encoding="UTF-8"?>
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "{ID['app_target']}"
-               BuildableName = "{PROJECT_NAME}.app"
+               BuildableName = "{APP_PRODUCT_NAME}.app"
                BlueprintName = "{PROJECT_NAME}"
                ReferencedContainer = "container:{PROJECT_NAME}.xcodeproj">
             </BuildableReference>
@@ -627,7 +647,7 @@ scheme = f"""<?xml version="1.0" encoding="UTF-8"?>
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "{ID['app_target']}"
-            BuildableName = "{PROJECT_NAME}.app"
+            BuildableName = "{APP_PRODUCT_NAME}.app"
             BlueprintName = "{PROJECT_NAME}"
             ReferencedContainer = "container:{PROJECT_NAME}.xcodeproj">
          </BuildableReference>
@@ -638,7 +658,7 @@ scheme = f"""<?xml version="1.0" encoding="UTF-8"?>
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "{ID['app_target']}"
-            BuildableName = "{PROJECT_NAME}.app"
+            BuildableName = "{APP_PRODUCT_NAME}.app"
             BlueprintName = "{PROJECT_NAME}"
             ReferencedContainer = "container:{PROJECT_NAME}.xcodeproj">
          </BuildableReference>

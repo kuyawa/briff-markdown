@@ -104,7 +104,11 @@ final class AppModel {
         static let lastFolderPath = "BriffMarkdown.lastFolderPath"
         static let lastFolderSelectionPath = "BriffMarkdown.lastFolderSelectionPath"
         static let lastSingleFilePath = "BriffMarkdown.lastSingleFilePath"
+        static let lastFolderBookmark = "BriffMarkdown.lastFolderBookmark"
+        static let lastSingleFileBookmark = "BriffMarkdown.lastSingleFileBookmark"
     }
+
+    private var securityScopedURLs: [URL] = []
 
     init(defaults: UserDefaults = .standard, launchArguments: [String]? = nil) {
         self.defaults = defaults
@@ -201,9 +205,10 @@ final class AppModel {
     private func restoreLastContext() {
         let manager = FileManager.default
 
-        if let path = defaults.string(forKey: DefaultsKey.lastSingleFilePath),
-           !path.isEmpty {
-            let url = URL(fileURLWithPath: path).standardizedFileURL
+        if let data = defaults.data(forKey: DefaultsKey.lastSingleFileBookmark),
+           let resolved = Self.resolveBookmark(data) {
+            let url = resolved.url.standardizedFileURL
+            beginAccessingSecurityScopedResource(url)
             var isDirectory: ObjCBool = false
             if manager.fileExists(atPath: url.path, isDirectory: &isDirectory),
                !isDirectory.boolValue,
@@ -211,9 +216,39 @@ final class AppModel {
                openFile(url) {
                 return
             }
+            defaults.removeObject(forKey: DefaultsKey.lastSingleFileBookmark)
+        }
+
+        // Migration from state written before the app was sandboxed.
+        if let path = defaults.string(forKey: DefaultsKey.lastSingleFilePath),
+           !path.isEmpty {
+            let url = URL(fileURLWithPath: path).standardizedFileURL
+            var isDirectory: ObjCBool = false
+            if manager.fileExists(atPath: url.path, isDirectory: &isDirectory),
+               !isDirectory.boolValue,
+               MarkdownFileSupport.isSupported(url) {
+                beginAccessingSecurityScopedResource(url)
+                if openFile(url) { return }
+            }
             defaults.removeObject(forKey: DefaultsKey.lastSingleFilePath)
         }
 
+        if let data = defaults.data(forKey: DefaultsKey.lastFolderBookmark),
+           let resolved = Self.resolveBookmark(data) {
+            let url = resolved.url.standardizedFileURL
+            beginAccessingSecurityScopedResource(url)
+            var isDirectory: ObjCBool = false
+            if manager.fileExists(atPath: url.path, isDirectory: &isDirectory),
+               isDirectory.boolValue {
+                let selection = defaults.string(forKey: DefaultsKey.lastFolderSelectionPath)
+                    .map { URL(fileURLWithPath: $0) }
+                openFolder(url, selecting: selection)
+                return
+            }
+            defaults.removeObject(forKey: DefaultsKey.lastFolderBookmark)
+        }
+
+        // Migration from state written before the app was sandboxed.
         if let path = defaults.string(forKey: DefaultsKey.lastFolderPath),
            !path.isEmpty {
             let url = URL(fileURLWithPath: path).standardizedFileURL
@@ -222,6 +257,7 @@ final class AppModel {
                isDirectory.boolValue {
                 let selection = defaults.string(forKey: DefaultsKey.lastFolderSelectionPath)
                     .map { URL(fileURLWithPath: $0) }
+                beginAccessingSecurityScopedResource(url)
                 openFolder(url, selecting: selection)
                 return
             }
@@ -235,10 +271,22 @@ final class AppModel {
         defaults.set(file.path, forKey: DefaultsKey.lastSingleFilePath)
         defaults.set(file.deletingLastPathComponent().path, forKey: DefaultsKey.lastFolderPath)
         defaults.removeObject(forKey: DefaultsKey.lastFolderSelectionPath)
+        if let bookmark = Self.bookmarkData(for: file) {
+            defaults.set(bookmark, forKey: DefaultsKey.lastSingleFileBookmark)
+        } else {
+            defaults.removeObject(forKey: DefaultsKey.lastSingleFileBookmark)
+        }
+        defaults.removeObject(forKey: DefaultsKey.lastFolderBookmark)
     }
 
     private func rememberFolder(_ folder: URL, selecting document: MarkdownDocument?) {
-        defaults.set(folder.standardizedFileURL.path, forKey: DefaultsKey.lastFolderPath)
+        let folder = folder.standardizedFileURL
+        defaults.set(folder.path, forKey: DefaultsKey.lastFolderPath)
+        if let bookmark = Self.bookmarkData(for: folder) {
+            defaults.set(bookmark, forKey: DefaultsKey.lastFolderBookmark)
+        } else {
+            defaults.removeObject(forKey: DefaultsKey.lastFolderBookmark)
+        }
         if let document {
             defaults.set(document.url.standardizedFileURL.path,
                          forKey: DefaultsKey.lastFolderSelectionPath)
@@ -246,12 +294,55 @@ final class AppModel {
             defaults.removeObject(forKey: DefaultsKey.lastFolderSelectionPath)
         }
         defaults.removeObject(forKey: DefaultsKey.lastSingleFilePath)
+        defaults.removeObject(forKey: DefaultsKey.lastSingleFileBookmark)
     }
 
     private func clearRememberedContext() {
         defaults.removeObject(forKey: DefaultsKey.lastFolderPath)
         defaults.removeObject(forKey: DefaultsKey.lastFolderSelectionPath)
         defaults.removeObject(forKey: DefaultsKey.lastSingleFilePath)
+        defaults.removeObject(forKey: DefaultsKey.lastFolderBookmark)
+        defaults.removeObject(forKey: DefaultsKey.lastSingleFileBookmark)
+    }
+
+    private static func bookmarkData(for url: URL) -> Data? {
+        try? url.bookmarkData(
+            options: [.withSecurityScope],
+            includingResourceValuesForKeys: nil,
+            relativeTo: nil
+        )
+    }
+
+    private static func resolveBookmark(_ data: Data) -> (url: URL, isStale: Bool)? {
+        var isStale = false
+        do {
+            let url = try URL(
+                resolvingBookmarkData: data,
+                options: [.withSecurityScope],
+                relativeTo: nil,
+                bookmarkDataIsStale: &isStale
+            )
+            return (url, isStale)
+        } catch {
+            return nil
+        }
+    }
+
+    private func beginAccessingSecurityScopedResource(_ url: URL) {
+        let url = url.standardizedFileURL
+        guard !securityScopedURLs.contains(where: {
+            $0.standardizedFileURL.path == url.path
+        }) else { return }
+        if url.startAccessingSecurityScopedResource() {
+            securityScopedURLs.append(url)
+        }
+    }
+
+    private func endAccessingSecurityScopedResources() {
+        for url in securityScopedURLs {
+            url.stopAccessingSecurityScopedResource()
+        }
+        securityScopedURLs.removeAll()
     }
 
     /// Starting point for file panels: the open folder, the current file's
@@ -412,6 +503,7 @@ final class AppModel {
                          "Use a Markdown file name ending in .md.")
             return false
         }
+        beginAccessingSecurityScopedResource(destination)
 
         do {
             try DocumentStore.save("", to: destination)
@@ -485,6 +577,7 @@ final class AppModel {
     func openFile(_ url: URL) -> Bool {
         flushAutosave()
         cancelScan()
+        beginAccessingSecurityScopedResource(url)
         do {
             let document = try DocumentStore.loadDocument(at: url, relativeTo: nil)
             documents = [document]
@@ -511,6 +604,7 @@ final class AppModel {
     ) {
         flushAutosave()
         cancelScan()
+        beginAccessingSecurityScopedResource(url)
 
         let folder = url.standardizedFileURL
         let modeAfterLoading = preferredMode ?? (keepViewState ? mode : nil)
@@ -626,6 +720,9 @@ final class AppModel {
     private func openScatteredFiles(_ urls: [URL]) {
         flushAutosave()
         cancelScan()
+        for url in urls {
+            beginAccessingSecurityScopedResource(url)
+        }
 
         var loaded: [MarkdownDocument] = []
         var failures: [DocumentLoadFailure] = []
@@ -690,6 +787,7 @@ final class AppModel {
     func closeDocument() {
         flushAutosave()
         cancelScan()
+        endAccessingSecurityScopedResources()
         documents = []
         folderURL = nil
         selectedDocumentID = nil

@@ -409,6 +409,8 @@ final class AppModelTests: XCTestCase {
         await waitForScan(firstRun)
         let zeta = try XCTUnwrap(firstRun.documents.first { $0.relativePath == "zeta.md" })
         firstRun.selectDocument(zeta.id)
+        XCTAssertNotNil(pair.defaults.data(forKey: "BriffMarkdown.lastFolderBookmark"))
+        pair.defaults.removeObject(forKey: "BriffMarkdown.lastFolderPath")
 
         let secondRun = makeModel(defaults: pair.defaults)
         secondRun.bootstrap()
@@ -434,6 +436,9 @@ final class AppModelTests: XCTestCase {
         let firstRun = makeModel(defaults: pair.defaults)
         XCTAssertTrue(firstRun.openFile(file))
         XCTAssertEqual(firstRun.documents.count, 1)
+        XCTAssertNotNil(pair.defaults.data(forKey: "BriffMarkdown.lastSingleFileBookmark"))
+        pair.defaults.removeObject(forKey: "BriffMarkdown.lastSingleFilePath")
+        pair.defaults.removeObject(forKey: "BriffMarkdown.lastFolderPath")
 
         let secondRun = makeModel(defaults: pair.defaults)
         secondRun.bootstrap()

@@ -5,10 +5,12 @@
 #     ./scripts/build-app.sh
 #     ./scripts/build-app.sh Debug
 #
-# The app is not sandboxed, so Open panels can reach folders anywhere on disk
-# without security-scoped bookmarks. When the local "PrivateDev CodeSign"
-# certificate exists it is used so macOS privacy grants stay stable across
-# rebuilds; elsewhere the build falls back to an ad-hoc signature.
+# Release builds are sandboxed and hardened, with user-selected file access,
+# security-scoped bookmarks, printing, and network client entitlements.
+# Debug builds keep the sandbox off for unit/UI test fixtures. When the local
+# "PrivateDev CodeSign" certificate exists it is used so macOS privacy grants
+# stay stable across rebuilds; elsewhere the build falls back to an ad-hoc
+# signature. App Store archives use the separate archive-appstore.sh script.
 
 set -euo pipefail
 
@@ -51,7 +53,7 @@ grep -q "BUILD SUCCEEDED" "$LOG" || {
     exit 1
 }
 
-BUILT_APP="$DERIVED/Build/Products/$CONFIGURATION/$PROJECT_NAME.app"
+BUILT_APP="$DERIVED/Build/Products/$CONFIGURATION/$PRODUCT_DISPLAY_NAME.app"
 if [ ! -d "$BUILT_APP" ]; then
     echo "error: no app bundle at $BUILT_APP" >&2
     exit 1

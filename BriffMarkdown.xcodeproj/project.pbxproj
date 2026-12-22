@@ -33,6 +33,7 @@
 		85B77BE0BB89B565CD83544E /* BriffMarkdownUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC9923B4193D2D4651950A7B /* BriffMarkdownUITests.swift */; };
 		D35AAFD6BDD16EC29E3437B0 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 8F8F8B5522A0C06D53A07EA7 /* AppIcon.icns */; };
 		29B4519EDC7CC4EB34969A16 /* BrandMark.png in Resources */ = {isa = PBXBuildFile; fileRef = CB648EE13AEA622FF36B3F83 /* BrandMark.png */; };
+		9222880D1B27BB405B3C4CC6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0DB9E28AE3CCF542AD8C74BE /* PrivacyInfo.xcprivacy */; };
 		E8B22A2BB9562B43A09BB181 /* Web in Resources */ = {isa = PBXBuildFile; fileRef = 4437214AC0ECDB92CAADD026 /* Web */; };
 		2E1CF0BAA9592F14301AD20F /* Samples in Resources */ = {isa = PBXBuildFile; fileRef = A21C0635E89AF22D8C1069EB /* Samples */; };
 /* End PBXBuildFile section */
@@ -55,7 +56,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		5718BA8B2965F0F686C8E55B /* BriffMarkdown.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BriffMarkdown.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5718BA8B2965F0F686C8E55B /* Briff Markdown.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Briff Markdown.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		4EF5F27FC2840F4EF5595DEE /* BriffMarkdownTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BriffMarkdownTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		794B37C93964EDEB9D842663 /* BriffMarkdownUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BriffMarkdownUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BC9E3921157B6B934F6480B3 /* ApplicationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationCoordinator.swift; sourceTree = "<group>"; };
@@ -84,9 +85,11 @@
 		FC9923B4193D2D4651950A7B /* BriffMarkdownUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriffMarkdownUITests.swift; sourceTree = "<group>"; };
 		8F8F8B5522A0C06D53A07EA7 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		CB648EE13AEA622FF36B3F83 /* BrandMark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = BrandMark.png; sourceTree = "<group>"; };
+		0DB9E28AE3CCF542AD8C74BE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		4437214AC0ECDB92CAADD026 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
 		A21C0635E89AF22D8C1069EB /* Samples */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Samples; sourceTree = "<group>"; };
 		C6738065144BBCAB69B75CC2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		75C5B9C8AE73FC06055F3B0A /* BriffMarkdown.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BriffMarkdown.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +136,7 @@
 				45E1AB31BDBC9695BA88192F /* Views */,
 				52B0CA5238A8880EC14961ED /* Resources */,
 				C6738065144BBCAB69B75CC2 /* Info.plist */,
+				75C5B9C8AE73FC06055F3B0A /* BriffMarkdown.entitlements */,
 			);
 			path = BriffMarkdown;
 			sourceTree = "<group>";
@@ -188,6 +192,7 @@
 			children = (
 				8F8F8B5522A0C06D53A07EA7 /* AppIcon.icns */,
 				CB648EE13AEA622FF36B3F83 /* BrandMark.png */,
+				0DB9E28AE3CCF542AD8C74BE /* PrivacyInfo.xcprivacy */,
 				4437214AC0ECDB92CAADD026 /* Web */,
 				A21C0635E89AF22D8C1069EB /* Samples */,
 			);
@@ -217,7 +222,7 @@
 		021F2B7F3E0C61452C987484 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				5718BA8B2965F0F686C8E55B /* BriffMarkdown.app */,
+				5718BA8B2965F0F686C8E55B /* Briff Markdown.app */,
 				4EF5F27FC2840F4EF5595DEE /* BriffMarkdownTests.xctest */,
 				794B37C93964EDEB9D842663 /* BriffMarkdownUITests.xctest */,
 			);
@@ -240,8 +245,8 @@
 			dependencies = (
 			);
 			name = BriffMarkdown;
-			productName = BriffMarkdown;
-			productReference = 5718BA8B2965F0F686C8E55B /* BriffMarkdown.app */;
+			productName = "Briff Markdown";
+			productReference = 5718BA8B2965F0F686C8E55B /* Briff Markdown.app */;
 			productType = "com.apple.product-type.application";
 		};
 		5D9688571339E638D7EAD326 /* BriffMarkdownTests */ = {
@@ -330,6 +335,7 @@
 			files = (
 				D35AAFD6BDD16EC29E3437B0 /* AppIcon.icns in Resources */,
 				29B4519EDC7CC4EB34969A16 /* BrandMark.png in Resources */,
+				9222880D1B27BB405B3C4CC6 /* PrivacyInfo.xcprivacy in Resources */,
 				E8B22A2BB9562B43A09BB181 /* Web in Resources */,
 				2E1CF0BAA9592F14301AD20F /* Samples in Resources */,
 			);
@@ -474,7 +480,8 @@
 				);
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = net.briff.markdown;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = BriffMarkdown;
+				PRODUCT_NAME = "Briff Markdown";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_STRICT_CONCURRENCY = complete;
 			};
@@ -483,13 +490,14 @@
 		C64AE2493A1D5A5B79C888FF /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_ENTITLEMENTS = "BriffMarkdown/BriffMarkdown.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_APP_SANDBOX = NO;
-				ENABLE_HARDENED_RUNTIME = NO;
+				DEVELOPMENT_TEAM = 8ZHG6P989M;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "BriffMarkdown/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -498,7 +506,8 @@
 				);
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = net.briff.markdown;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = BriffMarkdown;
+				PRODUCT_NAME = "Briff Markdown";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_STRICT_CONCURRENCY = complete;
 			};
@@ -519,7 +528,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_STRICT_CONCURRENCY = complete;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BriffMarkdown.app/Contents/MacOS/BriffMarkdown";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Briff Markdown.app/Contents/MacOS/Briff Markdown";
 			};
 			name = Debug;
 		};
@@ -538,7 +547,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_STRICT_CONCURRENCY = complete;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BriffMarkdown.app/Contents/MacOS/BriffMarkdown";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Briff Markdown.app/Contents/MacOS/Briff Markdown";
 			};
 			name = Release;
 		};
