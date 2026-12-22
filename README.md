@@ -1,4 +1,4 @@
-# Briff Markdown
+# ![Briff Markdown app icon](Screenshots/AppIcon-64.png) Briff Markdown
 
 Briff Markdown is a simple macOS app for viewing and editing Markdown files.
 Open a file for a focused read, or open a folder to browse and switch between
