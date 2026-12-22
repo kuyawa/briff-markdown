@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Builds a standalone Release copy of BriffMarkdown.app into build/.
+# Builds a standalone Release copy of Briff Markdown.app into build/.
 #
 #     ./scripts/build-app.sh
 #     ./scripts/build-app.sh Debug
@@ -16,10 +16,11 @@ cd "$(dirname "$0")/.."
 ROOT="$PWD"
 CONFIGURATION="${1:-Release}"
 PROJECT_NAME="BriffMarkdown"
+PRODUCT_DISPLAY_NAME="Briff Markdown"
 DERIVED="$ROOT/.build/DerivedData"
 LOG="$ROOT/.build/build-${CONFIGURATION}.log"
 OUTPUT_DIR="$ROOT/build"
-OUTPUT_APP="$OUTPUT_DIR/$PROJECT_NAME.app"
+OUTPUT_APP="$OUTPUT_DIR/$PRODUCT_DISPLAY_NAME.app"
 
 mkdir -p "$ROOT/.build"
 python3 scripts/generate_project.py

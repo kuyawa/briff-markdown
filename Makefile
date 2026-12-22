@@ -30,7 +30,7 @@ icon:
 	swift scripts/make_icon.swift
 
 run: app
-	open build/BriffMarkdown.app
+	open "build/Briff Markdown.app"
 
 clean:
 	rm -rf .build build

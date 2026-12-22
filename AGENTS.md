@@ -17,7 +17,7 @@ slow; an ordinary Release build is not by itself a deployment.
   `make ui-test` / `BriffMarkdownUITests` only when actually deploying or when
   the user explicitly requests them. Use `make unit-test` for ordinary logic
   verification; `make test` includes the slow UI suite.
-- **Release packaging:** rebuild `build/BriffMarkdown.app` and its zip only when the
+- **Release packaging:** rebuild `build/Briff Markdown.app` and its zip only when the
   user asks for a build/distributable or when preparing a release.
 
 Be explicit about which verification ran; do not imply a changed view was

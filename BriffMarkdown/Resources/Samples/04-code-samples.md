@@ -43,7 +43,7 @@ function nextTheme(current: Theme): Theme {
 
 ```bash
 swift build
-open build/BriffMarkdown.app
+open "build/Briff Markdown.app"
 ```
 
 ## A plain block
