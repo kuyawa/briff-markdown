@@ -3,6 +3,7 @@
 build/
 DerivedData/
 /WebPreview/
+/AppStore/
 **/xcuserdata/
 *.xcuserstate
 *.xcresult
