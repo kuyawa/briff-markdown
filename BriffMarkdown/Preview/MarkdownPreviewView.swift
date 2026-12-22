@@ -68,6 +68,7 @@ struct MarkdownPreviewView: NSViewRepresentable {
         private var allowedRoot: URL?
         private var lastHandledScrollRequestID: UUID?
         private var lastRenderError: String?
+        private var printOperation: NSPrintOperation?
 
         var onOpenLink: ((String) -> Void)?
 
@@ -132,15 +133,34 @@ struct MarkdownPreviewView: NSViewRepresentable {
                 guard let self, let webView = self.webView else { return }
                 await applyLatestState()
                 webView.layoutSubtreeIfNeeded()
+                guard let window = webView.window else { return }
                 let printInfo = NSPrintInfo.shared.copy() as? NSPrintInfo ?? NSPrintInfo.shared
                 printInfo.topMargin = 36
                 printInfo.bottomMargin = 36
                 printInfo.leftMargin = 36
                 printInfo.rightMargin = 36
                 let operation = webView.printOperation(with: printInfo)
+                printOperation = operation
                 operation.showsPrintPanel = true
                 operation.showsProgressPanel = true
-                _ = operation.run()
+                // WKWebView needs an asynchronous print operation. Calling
+                // run() returns blank pages because WebKit is still paginating.
+                operation.runModal(
+                    for: window,
+                    delegate: self,
+                    didRun: #selector(printOperationDidRun(_:success:contextInfo:)),
+                    contextInfo: nil
+                )
+            }
+        }
+
+        @objc private func printOperationDidRun(
+            _ operation: NSPrintOperation,
+            success: Bool,
+            contextInfo: UnsafeMutableRawPointer?
+        ) {
+            if printOperation === operation {
+                printOperation = nil
             }
         }
 
